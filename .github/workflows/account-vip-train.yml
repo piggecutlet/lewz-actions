@@ -1,0 +1,75 @@
+on:
+  workflow_dispatch:
+    inputs:
+      zombie:
+        default: "100"
+      vehicle:
+        default: "80"
+      zombie_amount:
+        default: "72000000"
+      vehicle_amount:
+        default: "52000000"
+      dry_run:
+        type: boolean
+        default: false
+      state:
+        default: "775"
+
+concurrency:
+  group: ${{ inputs.dry_run && format('vip-train-dry-{0}', github.run_id) || 'vip-train' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /api/
+            /scripts/core/
+            /scripts/skip/
+            /savedata/
+            /scripts/ci/vip_train.mjs
+            /scripts/ci/officer_key.mjs
+            /decompile/resources/ja/ja_ilocalize_base.json
+            /decompile/resources/WarZDoc/config/database.activity.xml
+
+      - timeout-minutes: 345
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+          ZOMBIE: ${{ inputs.zombie }}
+          VEHICLE: ${{ inputs.vehicle }}
+          ZOMBIE_AMOUNT: ${{ inputs.zombie_amount }}
+          VEHICLE_AMOUNT: ${{ inputs.vehicle_amount }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+          STATE: ${{ inputs.state || '775' }}
+        run: |
+          case "$ZOMBIE$VEHICLE$ZOMBIE_AMOUNT$VEHICLE_AMOUNT$STATE" in
+            "" | *[!0-9]*) exit 1 ;;
+          esac
+          main() {
+            cd src
+            node --max-old-space-size=8192 scripts/ci/vip_train.mjs --zombie="$ZOMBIE" --vehicle="$VEHICLE" --zombie-amount="$ZOMBIE_AMOUNT" --vehicle-amount="$VEHICLE_AMOUNT" --state="$STATE" $DRY_RUN
+            code=$?
+            node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の vip-train で accounts.json を更新する'))"
+            exit $code
+          }
+          . .github/scripts/logged.sh
+          start_logged main
+
+      - if: always() && env.LOG != ''
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          . .github/scripts/logged.sh
+          finish_logged
