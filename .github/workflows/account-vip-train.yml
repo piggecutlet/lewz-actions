@@ -41,6 +41,7 @@ jobs:
             /savedata/
             /scripts/ci/vip_train.mjs
             /scripts/ci/officer_key.mjs
+            /scripts/ci/vip_protect.mjs
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.activity.xml
 
