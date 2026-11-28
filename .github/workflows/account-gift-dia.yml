@@ -1,0 +1,70 @@
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        type: boolean
+        default: false
+      total:
+        default: "2000"
+      num:
+        default: ""
+      limit:
+        default: "50"
+      state:
+        default: "775"
+
+concurrency:
+  group: ${{ inputs.dry_run && format('gift-dia-dry-{0}', github.run_id) || 'gift-dia' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /api/
+            /scripts/core/
+            /savedata/
+            /scripts/ci/gift_dia.mjs
+
+      - timeout-minutes: 60
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+          LOG_EVERY: 6
+          GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
+          TOTAL: ${{ inputs.total }}
+          NUM: ${{ inputs.num }}
+          LIMIT: ${{ inputs.limit }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+          STATE: ${{ inputs.state || '775' }}
+        run: |
+          case "$TOTAL$NUM$LIMIT$STATE" in
+            *[!0-9]*) exit 1 ;;
+          esac
+          main() {
+            cd src
+            node scripts/ci/gift_dia.mjs --total="$TOTAL" ${NUM:+"--num=$NUM"} --limit="$LIMIT" --state="$STATE" $DRY_RUN
+            code=$?
+            node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の gift-dia で accounts.json を更新する'))"
+            exit $code
+          }
+          . .github/scripts/logged.sh
+          start_logged main
+
+      - if: always() && env.LOG != ''
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          . .github/scripts/logged.sh
+          finish_logged
