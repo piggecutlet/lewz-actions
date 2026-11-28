@@ -14,9 +14,6 @@ on:
       accept:
         required: false
         default: ""
-      refuse:
-        required: false
-        default: ""
       amount:
         default: "10000000"
       no_kick:
@@ -71,13 +68,9 @@ jobs:
           case "$accept" in
             *[!0-9]*) exit 1 ;;
           esac
-          refuse=$(jq -r ".inputs.refuse // \"\"" "$GITHUB_EVENT_PATH")
-          case "$refuse" in
-            *[!0-9,]*) exit 1 ;;
-          esac
           main() {
             cd src
-            node --max-old-space-size=8192 scripts/ci/gift_soldier.mjs --vip --arm="$ARM" ${to:+"--to=$to"} ${accept:+"--accept=$accept"} ${refuse:+"--refuse=$refuse"} ${AMOUNT:+"--amount=$AMOUNT"} --state="$STATE" $DRY_RUN $NO_KICK
+            node --max-old-space-size=8192 scripts/ci/gift_soldier.mjs --vip --arm="$ARM" ${to:+"--to=$to"} ${accept:+"--accept=$accept"} ${AMOUNT:+"--amount=$AMOUNT"} --state="$STATE" $DRY_RUN $NO_KICK
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の vip-gift-soldier で accounts.json を更新する'))"
             exit $code
