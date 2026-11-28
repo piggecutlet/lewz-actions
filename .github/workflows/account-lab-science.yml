@@ -76,55 +76,39 @@ jobs:
           [ "$instant" = "true" ] && flag="$flag --instant"
           main() {
             cd src
-            list=(${node//,/ })
-            if [ "$repeat" != "true" ]; then
-              last=0
-              for n in "${list[@]}"; do
-                rc=0
-                node scripts/ci/lab_science.mjs "$name" "$n" $flag || rc=$?
-                if [ "$rc" != "0" ] && [ "$rc" != "3" ]; then
-                  last=$rc
-                fi
-              done
-              return "$last"
+            if [ "$dry" = "true" ] || [ "$repeat" != "true" ]; then
+              node scripts/ci/lab_science.mjs "$name" "$node" $flag
+              return
             fi
             buy=0
             keys=0
-            for idx in "${!list[@]}"; do
-              n=${list[$idx]}
-              done_lv=0
-              while [ "$done_lv" -lt 40 ]; do
-                if [ "$SECONDS" -gt 16800 ]; then
-                  rest=$(IFS=,; echo "${list[*]:$idx}")
-                  gh workflow run account-lab-science.yml -R "$GITHUB_REPOSITORY" -f name="$name" -f node="$rest" -f dry_run="$dry" -f instant="$instant" -f repeat="$repeat" -f goods="$goods" -f goods_num="$goods_num" -f diamonds="$diamonds" || return 1
-                  echo "4 時間 40 分を超えたので、残り $rest を次の run へ引き継ぐ"
-                  return 0
-                fi
+            while true; do
+              rc=0
+              node scripts/ci/lab_science.mjs "$name" "$node" $flag || rc=$?
+              if [ "$rc" = "0" ]; then
+                return 0
+              elif [ "$rc" = "6" ]; then
+                gh workflow run account-lab-science.yml -R "$GITHUB_REPOSITORY" -f name="$name" -f node="$node" -f dry_run="$dry" -f instant="$instant" -f repeat="$repeat" -f goods="$goods" -f goods_num="$goods_num" -f diamonds="$diamonds" || return 1
+                echo "4 時間 30 分を超えたので、次の run へ引き継ぐ"
+                return 0
+              elif [ "$rc" = "4" ]; then
+                buy=$((buy + 1))
+                [ "$buy" -gt 60 ] && return 4
                 rc=0
-                node scripts/ci/lab_science.mjs "$name" "$n" $flag || rc=$?
-                if [ "$rc" = "0" ]; then
-                  done_lv=$((done_lv + 1))
-                elif [ "$rc" = "3" ]; then
-                  break
-                elif [ "$rc" = "4" ]; then
-                  buy=$((buy + 1))
-                  [ "$buy" -gt 60 ] && return 4
-                  rc=0
-                  node scripts/ci/item_buy.mjs "$name" "$goods:$goods_num" || rc=$?
-                  if [ "$rc" != "0" ]; then
-                    keys=$((keys + 1))
-                    [ "$keys" -gt 80 ] && return 5
-                    node scripts/ci/officer_key.mjs "$name" "$diamonds" --no-gift || return $?
-                    node scripts/ci/item_buy.mjs "$name" "$goods:$goods_num" || return $?
-                  fi
-                elif [ "$rc" = "5" ]; then
+                node scripts/ci/item_buy.mjs "$name" "$goods:$goods_num" || rc=$?
+                if [ "$rc" != "0" ]; then
                   keys=$((keys + 1))
                   [ "$keys" -gt 80 ] && return 5
                   node scripts/ci/officer_key.mjs "$name" "$diamonds" --no-gift || return $?
-                else
-                  return "$rc"
+                  node scripts/ci/item_buy.mjs "$name" "$goods:$goods_num" || return $?
                 fi
-              done
+              elif [ "$rc" = "5" ]; then
+                keys=$((keys + 1))
+                [ "$keys" -gt 80 ] && return 5
+                node scripts/ci/officer_key.mjs "$name" "$diamonds" --no-gift || return $?
+              else
+                return "$rc"
+              fi
             done
           }
           . .github/scripts/logged.sh
