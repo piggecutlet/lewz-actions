@@ -12,6 +12,8 @@ on:
         default: "50"
       state:
         default: "775"
+      uuid:
+        default: ""
 
 concurrency:
   group: ${{ inputs.dry_run && format('gift-dia-dry-{0}', github.run_id) || 'gift-dia' }}
@@ -50,13 +52,17 @@ jobs:
           LIMIT: ${{ inputs.limit }}
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
           STATE: ${{ inputs.state || '775' }}
+          UUID: ${{ inputs.uuid }}
         run: |
           case "$TOTAL$NUM$LIMIT$STATE" in
             *[!0-9]*) exit 1 ;;
           esac
+          case "$UUID" in
+            *[!0-9a-f]*) exit 1 ;;
+          esac
           main() {
             cd src
-            node scripts/ci/gift_dia.mjs --total="$TOTAL" ${NUM:+"--num=$NUM"} --limit="$LIMIT" --state="$STATE" $DRY_RUN
+            node scripts/ci/gift_dia.mjs --total="$TOTAL" ${NUM:+"--num=$NUM"} --limit="$LIMIT" --state="$STATE" ${UUID:+"--uuid=$UUID"} $DRY_RUN
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の gift-dia で accounts.json を更新する'))"
             exit $code
