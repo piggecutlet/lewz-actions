@@ -1,0 +1,64 @@
+on:
+  workflow_dispatch:
+    inputs:
+      open:
+        type: boolean
+        default: false
+      limit:
+        default: "50"
+      state:
+        default: "775"
+
+concurrency:
+  group: ${{ !inputs.open && format('diamond-box-open-read-{0}', github.run_id) || 'diamond-box-open' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /api/
+            /scripts/core/
+            /savedata/
+            /scripts/ci/diamond_box_open.mjs
+            /decompile/resources/ja/ja_ilocalize_base.json
+            /decompile/resources/WarZDoc/config/database.activity.xml
+
+      - timeout-minutes: 30
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+          OPEN: ${{ inputs.open && '--open' || '' }}
+          LIMIT: ${{ inputs.limit }}
+          STATE: ${{ inputs.state || '775' }}
+        run: |
+          case "$LIMIT$STATE" in
+            "" | *[!0-9]*) exit 1 ;;
+          esac
+          main() {
+            cd src
+            node scripts/ci/diamond_box_open.mjs --limit="$LIMIT" --state="$STATE" $OPEN
+            code=$?
+            node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の diamond-box-open で accounts.json を更新する'))"
+            exit $code
+          }
+          . .github/scripts/logged.sh
+          start_logged main
+
+      - if: always() && env.LOG != ''
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          . .github/scripts/logged.sh
+          finish_logged
