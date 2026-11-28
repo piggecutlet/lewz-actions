@@ -38,6 +38,8 @@ jobs:
             set -e
             gh workflow run schedule-manual-daily.yml -R "$GITHUB_REPOSITORY" -f state="$STATE"
             if [ "$(TZ=Asia/Tokyo date +%H)" = 09 ]; then
+              gh workflow run tool-rerun-next.yml -R "$GITHUB_REPOSITORY" -f run="$GITHUB_RUN_ID" -f workflow=account-vip-protect.yml
+              gh workflow run account-vip-protect.yml -R "$GITHUB_REPOSITORY" -f state="$STATE"
               gh workflow run team-zombie.yml -R "$GITHUB_REPOSITORY" -f state="$STATE"
               if grep -qxF -e ALL -e "$(TZ=Asia/Tokyo date +%F)" src/scripts/skip/account-gift-soldier.txt; then return 0; fi
               read -r to alliance <<< "$(cd src && node -e "import('./scripts/core/_state.mjs').then(({stateOf})=>{const s=stateOf(process.argv[1]);console.log(s.manual[0],s.id)})" "$STATE")"
