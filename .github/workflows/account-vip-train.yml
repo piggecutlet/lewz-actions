@@ -2,13 +2,13 @@ on:
   workflow_dispatch:
     inputs:
       zombie:
-        default: "100"
+        default: "94"
       vehicle:
-        default: "80"
+        default: "86"
       zombie_amount:
-        default: "72000000"
+        default: "276000000"
       vehicle_amount:
-        default: "52000000"
+        default: "256000000"
       dry_run:
         type: boolean
         default: false
@@ -47,6 +47,7 @@ jobs:
       - timeout-minutes: 345
         env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
+          GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
           ZOMBIE: ${{ inputs.zombie }}
           VEHICLE: ${{ inputs.vehicle }}
           ZOMBIE_AMOUNT: ${{ inputs.zombie_amount }}
