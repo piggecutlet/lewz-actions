@@ -2,9 +2,9 @@ on:
   workflow_dispatch:
     inputs:
       zombie:
-        default: "94"
+        default: "100"
       vehicle:
-        default: "86"
+        default: "80"
       zombie_amount:
         default: "276000000"
       vehicle_amount:
