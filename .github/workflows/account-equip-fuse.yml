@@ -43,6 +43,7 @@ jobs:
             /scripts/ci/equip_make.mjs
             /scripts/ci/officer_key.mjs
             /decompile/resources/WarZDoc/config/database.activity.xml
+            /decompile/resources/WarZDoc/config/equip_info.xml
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
