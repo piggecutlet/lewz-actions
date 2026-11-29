@@ -39,6 +39,8 @@ jobs:
             /scripts/core/
             /savedata/
             /scripts/ci/fire_except.mjs
+            /decompile/resources/ja/ja_ilocalize_base.json
+            /decompile/resources/WarZDoc/config/database.system.xml
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
