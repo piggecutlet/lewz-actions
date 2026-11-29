@@ -4,9 +4,11 @@ on:
       name:
         required: true
       steps:
-        default: "1"
+        default: "1000"
       goal:
-        default: "35"
+        default: "30"
+      state:
+        default: "775"
 
 concurrency:
   group: vip-shelter-up
@@ -33,18 +35,25 @@ jobs:
             /savedata/
             /scripts/ci/vip_shelter_up.mjs
 
-      - env:
+      - timeout-minutes: 345
+        env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
+          GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
           STEPS: ${{ inputs.steps }}
           GOAL: ${{ inputs.goal }}
+          STATE: ${{ inputs.state || '775' }}
         run: |
           name=$(jq -r .inputs.name "$GITHUB_EVENT_PATH")
-          case "$name$STEPS$GOAL" in
+          case "$name" in
+            vip) ;;
+            "" | *[!0-9]*) exit 1 ;;
+          esac
+          case "$STEPS$GOAL$STATE" in
             "" | *[!0-9]*) exit 1 ;;
           esac
           main() {
             cd src
-            node scripts/ci/vip_shelter_up.mjs "$name" --steps="$STEPS" --goal="$GOAL"
+            node --max-old-space-size=8192 scripts/ci/vip_shelter_up.mjs "$name" --steps="$STEPS" --goal="$GOAL" --state="$STATE"
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の vip-shelter-up で accounts.json を更新する'))"
             exit $code
