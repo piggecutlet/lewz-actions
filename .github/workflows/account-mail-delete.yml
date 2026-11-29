@@ -40,7 +40,7 @@ jobs:
           titles=$(jq -r '.inputs.titles // ""' "$GITHUB_EVENT_PATH")
           limit=$(jq -r '.inputs.limit // ""' "$GITHUB_EVENT_PATH")
           [[ "$name" =~ ^[0-9]+$ ]] || exit 1
-          [[ "$types" =~ ^[0-9]+(,[0-9]+)*$ ]] || exit 1
+          [[ "$types" == all || "$types" =~ ^[0-9]+(,[0-9]+)*$ ]] || exit 1
           [[ "$titles" =~ ^[A-Za-z0-9_]*(,[A-Za-z0-9_]+)*$ ]] || exit 1
           [[ "$limit" =~ ^[0-9]*$ ]] || exit 1
           main() {
