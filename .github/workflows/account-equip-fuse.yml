@@ -3,12 +3,18 @@ on:
     inputs:
       name:
         required: true
+      parts:
+        required: false
+        default: "2"
+      protect:
+        required: false
+        default: ""
       dry_run:
         required: false
         default: "true"
       max_fuse:
         required: false
-        default: "30"
+        default: "10"
 
 concurrency:
   group: equip-fuse
@@ -42,16 +48,20 @@ jobs:
           LOG_KEY: ${{ secrets.LOG_KEY }}
         run: |
           name=$(jq -r .inputs.name "$GITHUB_EVENT_PATH")
+          parts=$(jq -r '.inputs.parts // "2"' "$GITHUB_EVENT_PATH")
+          protect=$(jq -r '.inputs.protect // ""' "$GITHUB_EVENT_PATH")
           dry=$(jq -r '.inputs.dry_run // "true"' "$GITHUB_EVENT_PATH")
-          max=$(jq -r '.inputs.max_fuse // "30"' "$GITHUB_EVENT_PATH")
+          max=$(jq -r '.inputs.max_fuse // "10"' "$GITHUB_EVENT_PATH")
           [[ "$name" =~ ^[0-9]+$ ]] || exit 1
+          [[ "$parts" =~ ^[1-7](,[1-7])*$ ]] || exit 1
+          [[ "$protect" =~ ^([0-9a-f]+(,[0-9a-f]+)*)?$ ]] || exit 1
           [[ "$max" =~ ^[0-9]+$ ]] || exit 1
           make_one() {
             rc=0
-            node scripts/ci/equip_make.mjs "$name" 1001410 || rc=$?
+            node scripts/ci/equip_make.mjs "$name" "$1" || rc=$?
             if [ "$rc" = "5" ]; then
               node scripts/ci/officer_key.mjs "$name" 5000000 --no-gift || return $?
-              node scripts/ci/equip_make.mjs "$name" 1001410 || return $?
+              node scripts/ci/equip_make.mjs "$name" "$1" || return $?
               return 0
             fi
             return "$rc"
@@ -59,33 +69,46 @@ jobs:
           main() {
             cd src
             if [ "$dry" = "true" ]; then
-              node scripts/ci/equip_fuse.mjs "$name" --dry-run
-              return
+              for p in ${parts//,/ }; do
+                node scripts/ci/equip_fuse.mjs "$name" --part="$p" --protect="$protect" --dry-run || true
+              done
+              return 0
             fi
             n=0
             keys=0
-            while [ "$n" -lt "$max" ]; do
-              rc=0
-              node scripts/ci/equip_fuse.mjs "$name" || rc=$?
-              if [ "$rc" = "0" ]; then
-                n=$((n + 1))
-              elif [ "$rc" = "10" ]; then
-                echo "赤を引いたので終わる（融合 $((n + 1)) 回目）"
-                return 0
-              elif [ "$rc" = "6" ]; then
-                make_one || return $?
-              elif [ "$rc" = "7" ]; then
-                make_one || return $?
-                make_one || return $?
-              elif [ "$rc" = "5" ]; then
-                keys=$((keys + 1))
-                [ "$keys" -gt 3 ] && return 5
-                node scripts/ci/officer_key.mjs "$name" 5000000 --no-gift || return $?
-              else
-                return "$rc"
-              fi
+            for p in ${parts//,/ }; do
+              while true; do
+                if [ "$n" -ge "$max" ]; then
+                  echo "融合の上限 $max 回に届いたので止める"
+                  return 0
+                fi
+                rc=0
+                node scripts/ci/equip_fuse.mjs "$name" --part="$p" --protect="$protect" || rc=$?
+                if [ "$rc" = "0" ]; then
+                  n=$((n + 1))
+                elif [ "$rc" = "10" ]; then
+                  n=$((n + 1))
+                  echo "部位 $p の赤を引いた（融合 $n 回目）"
+                  break
+                elif [ "$rc" = "6" ]; then
+                  make_one 1001410 || return $?
+                elif [ "$rc" = "7" ]; then
+                  make_one 1001410 || return $?
+                  make_one 1001410 || return $?
+                elif [ "$rc" = "8" ]; then
+                  make_one $((1001400 + p * 10)) || return $?
+                elif [ "$rc" = "9" ]; then
+                  make_one $((1001400 + p * 10)) || return $?
+                  make_one $((1001400 + p * 10)) || return $?
+                elif [ "$rc" = "5" ]; then
+                  keys=$((keys + 1))
+                  [ "$keys" -gt 3 ] && return 5
+                  node scripts/ci/officer_key.mjs "$name" 5000000 --no-gift || return $?
+                else
+                  return "$rc"
+                fi
+              done
             done
-            echo "融合の上限 $max 回に届いたので止める"
           }
           . .github/scripts/logged.sh
           start_logged main
