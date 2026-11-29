@@ -7,7 +7,7 @@ on:
         default: "10"
 
 concurrency:
-  group: server-watch
+  group: server-watch-${{ inputs.name }}
   cancel-in-progress: false
 
 permissions:
