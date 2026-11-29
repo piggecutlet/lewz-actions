@@ -1,0 +1,76 @@
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        required: true
+      parts:
+        required: false
+        default: "1001410,1001420,1001430,1001440,1001450,1001460,1001470"
+      dry_run:
+        required: false
+        default: "true"
+
+concurrency:
+  group: equip-make
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /api/
+            /scripts/core/
+            /savedata/
+            /scripts/ci/equip_make.mjs
+            /scripts/ci/officer_key.mjs
+            /decompile/resources/WarZDoc/config/database.activity.xml
+
+      - env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          name=$(jq -r .inputs.name "$GITHUB_EVENT_PATH")
+          parts=$(jq -r '.inputs.parts // "1001410,1001420,1001430,1001440,1001450,1001460,1001470"' "$GITHUB_EVENT_PATH")
+          dry=$(jq -r '.inputs.dry_run // "true"' "$GITHUB_EVENT_PATH")
+          [[ "$name" =~ ^[0-9]+$ ]] || exit 1
+          [[ "$parts" =~ ^[0-9]+(,[0-9]+)*$ ]] || exit 1
+          flag=""
+          [ "$dry" = "true" ] && flag="--dry-run"
+          main() {
+            cd src
+            keys=0
+            for part in ${parts//,/ }; do
+              while true; do
+                rc=0
+                node scripts/ci/equip_make.mjs "$name" "$part" $flag || rc=$?
+                if [ "$rc" = "5" ] && [ "$dry" != "true" ]; then
+                  keys=$((keys + 1))
+                  [ "$keys" -gt 3 ] && return 5
+                  node scripts/ci/officer_key.mjs "$name" 5000000 --no-gift || return $?
+                  continue
+                fi
+                [ "$rc" = "0" ] || return "$rc"
+                break
+              done
+            done
+          }
+          . .github/scripts/logged.sh
+          start_logged main
+
+      - if: always() && env.LOG != ''
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          . .github/scripts/logged.sh
+          finish_logged
