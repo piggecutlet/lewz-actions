@@ -102,7 +102,7 @@ jobs:
                   make_one $((1001400 + p * 10)) || return $?
                 elif [ "$rc" = "5" ]; then
                   keys=$((keys + 1))
-                  [ "$keys" -gt 3 ] && return 5
+                  [ "$keys" -gt 10 ] && return 5
                   node scripts/ci/officer_key.mjs "$name" 5000000 --no-gift || return $?
                 else
                   return "$rc"
