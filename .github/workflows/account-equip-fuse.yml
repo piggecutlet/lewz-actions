@@ -96,10 +96,10 @@ jobs:
                   make_one 1001410 || return $?
                   make_one 1001410 || return $?
                 elif [ "$rc" = "8" ]; then
-                  make_one $((1001400 + p * 10)) || return $?
+                  make_one $([ "$p" -ge 5 ] && echo 1001470 || echo $((1001400 + p * 10))) || return $?
                 elif [ "$rc" = "9" ]; then
-                  make_one $((1001400 + p * 10)) || return $?
-                  make_one $((1001400 + p * 10)) || return $?
+                  make_one $([ "$p" -ge 5 ] && echo 1001470 || echo $((1001400 + p * 10))) || return $?
+                  make_one $([ "$p" -ge 5 ] && echo 1001470 || echo $((1001400 + p * 10))) || return $?
                 elif [ "$rc" = "5" ]; then
                   keys=$((keys + 1))
                   [ "$keys" -gt 10 ] && return 5
