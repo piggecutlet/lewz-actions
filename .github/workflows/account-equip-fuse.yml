@@ -1,0 +1,98 @@
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        required: true
+      dry_run:
+        required: false
+        default: "true"
+      max_fuse:
+        required: false
+        default: "30"
+
+concurrency:
+  group: equip-fuse
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /api/
+            /scripts/core/
+            /savedata/
+            /scripts/ci/equip_fuse.mjs
+            /scripts/ci/equip_make.mjs
+            /scripts/ci/officer_key.mjs
+            /decompile/resources/WarZDoc/config/database.activity.xml
+
+      - env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          name=$(jq -r .inputs.name "$GITHUB_EVENT_PATH")
+          dry=$(jq -r '.inputs.dry_run // "true"' "$GITHUB_EVENT_PATH")
+          max=$(jq -r '.inputs.max_fuse // "30"' "$GITHUB_EVENT_PATH")
+          [[ "$name" =~ ^[0-9]+$ ]] || exit 1
+          [[ "$max" =~ ^[0-9]+$ ]] || exit 1
+          make_one() {
+            rc=0
+            node scripts/ci/equip_make.mjs "$name" 1001410 || rc=$?
+            if [ "$rc" = "5" ]; then
+              node scripts/ci/officer_key.mjs "$name" 5000000 --no-gift || return $?
+              node scripts/ci/equip_make.mjs "$name" 1001410 || return $?
+              return 0
+            fi
+            return "$rc"
+          }
+          main() {
+            cd src
+            if [ "$dry" = "true" ]; then
+              node scripts/ci/equip_fuse.mjs "$name" --dry-run
+              return
+            fi
+            n=0
+            keys=0
+            while [ "$n" -lt "$max" ]; do
+              rc=0
+              node scripts/ci/equip_fuse.mjs "$name" || rc=$?
+              if [ "$rc" = "0" ]; then
+                n=$((n + 1))
+              elif [ "$rc" = "10" ]; then
+                echo "赤を引いたので終わる（融合 $((n + 1)) 回目）"
+                return 0
+              elif [ "$rc" = "6" ]; then
+                make_one || return $?
+              elif [ "$rc" = "7" ]; then
+                make_one || return $?
+                make_one || return $?
+              elif [ "$rc" = "5" ]; then
+                keys=$((keys + 1))
+                [ "$keys" -gt 3 ] && return 5
+                node scripts/ci/officer_key.mjs "$name" 5000000 --no-gift || return $?
+              else
+                return "$rc"
+              fi
+            done
+            echo "融合の上限 $max 回に届いたので止める"
+          }
+          . .github/scripts/logged.sh
+          start_logged main
+
+      - if: always() && env.LOG != ''
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          . .github/scripts/logged.sh
+          finish_logged
