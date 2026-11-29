@@ -1,0 +1,73 @@
+on:
+  workflow_dispatch:
+    inputs:
+      names:
+        required: true
+      keep:
+        required: false
+        default: ""
+      by_type:
+        type: boolean
+        default: false
+      dry_run:
+        type: boolean
+        default: false
+      state:
+        default: "775"
+
+concurrency:
+  group: ${{ inputs.dry_run && format('fire-except-dry-{0}', github.run_id) || 'fire-except' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /api/
+            /scripts/core/
+            /savedata/
+            /scripts/ci/fire_except.mjs
+
+      - env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+          GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
+          KEEP: ${{ inputs.keep }}
+          BY_TYPE: ${{ inputs.by_type && '--by-type' || '' }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+          STATE: ${{ inputs.state || '775' }}
+        run: |
+          names=$(jq -r .inputs.names "$GITHUB_EVENT_PATH")
+          case "$names" in
+            "" | *[!0-9,vip]*) exit 1 ;;
+          esac
+          case "$KEEP$STATE" in
+            *[!0-9]*) exit 1 ;;
+          esac
+          main() {
+            cd src
+            node scripts/ci/fire_except.mjs "$names" ${KEEP:+"--keep=$KEEP"} --state="$STATE" $BY_TYPE $DRY_RUN
+            code=$?
+            node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の fire-except で accounts.json を更新する'))"
+            exit $code
+          }
+          . .github/scripts/logged.sh
+          start_logged main
+
+      - if: always() && env.LOG != ''
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          . .github/scripts/logged.sh
+          finish_logged
