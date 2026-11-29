@@ -9,6 +9,9 @@ on:
       dry_run:
         required: false
         default: "true"
+      cancel:
+        required: false
+        default: "false"
 
 concurrency:
   group: equip-make
@@ -45,10 +48,15 @@ jobs:
           dry=$(jq -r '.inputs.dry_run // "true"' "$GITHUB_EVENT_PATH")
           [[ "$name" =~ ^[0-9]+$ ]] || exit 1
           [[ "$parts" =~ ^[0-9]+(,[0-9]+)*$ ]] || exit 1
+          cancel=$(jq -r '.inputs.cancel // "false"' "$GITHUB_EVENT_PATH")
           flag=""
           [ "$dry" = "true" ] && flag="--dry-run"
           main() {
             cd src
+            if [ "$cancel" = "true" ]; then
+              node scripts/ci/equip_make.mjs "$name" 0 --cancel $flag
+              return
+            fi
             keys=0
             for part in ${parts//,/ }; do
               while true; do
