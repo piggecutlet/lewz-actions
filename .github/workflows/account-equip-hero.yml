@@ -1,0 +1,67 @@
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        required: true
+      hero:
+        required: false
+        default: "240067"
+      ids:
+        required: false
+        default: ""
+      dry_run:
+        required: false
+        default: "true"
+
+concurrency:
+  group: equip-hero
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /api/
+            /scripts/core/
+            /savedata/
+            /scripts/ci/equip_hero.mjs
+            /decompile/resources/WarZDoc/config/database.activity.xml
+            /decompile/resources/WarZDoc/config/equip_info.xml
+
+      - env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          name=$(jq -r .inputs.name "$GITHUB_EVENT_PATH")
+          hero=$(jq -r '.inputs.hero // "240067"' "$GITHUB_EVENT_PATH")
+          ids=$(jq -r '.inputs.ids // ""' "$GITHUB_EVENT_PATH")
+          dry=$(jq -r '.inputs.dry_run // "true"' "$GITHUB_EVENT_PATH")
+          [[ "$name" =~ ^[0-9]+$ ]] || exit 1
+          [[ "$hero" =~ ^[0-9]+$ ]] || exit 1
+          [[ "$ids" =~ ^([0-9a-zA-Z-]+(,[0-9a-zA-Z-]+)*)?$ ]] || exit 1
+          flag=""
+          [ "$dry" = "true" ] && flag="--dry-run"
+          main() {
+            cd src
+            node scripts/ci/equip_hero.mjs "$name" --hero="$hero" --ids="$ids" $flag
+          }
+          . .github/scripts/logged.sh
+          start_logged main
+
+      - if: always() && env.LOG != ''
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          . .github/scripts/logged.sh
+          finish_logged
