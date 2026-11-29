@@ -49,6 +49,7 @@ jobs:
             /scripts/core/
             /savedata/
             /scripts/ci/gift_soldier.mjs
+            /decompile/resources/obb/assets/WorldMap.tmx
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
