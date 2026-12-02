@@ -1,0 +1,66 @@
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        default: "1"
+      dry_run:
+        type: boolean
+        default: false
+      state:
+        default: "775"
+
+concurrency:
+  group: ${{ inputs.dry_run && format('vip-store-all-dry-{0}', github.run_id) || 'vip-store-all' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /api/
+            /scripts/core/
+            /scripts/skip/
+            /savedata/
+            /scripts/ci/vip_store_all.mjs
+            /decompile/resources/ja/ja_ilocalize_base.json
+            /decompile/resources/WarZDoc/config/database.activity.xml
+
+      - timeout-minutes: 345
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+          GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
+          COUNT: ${{ inputs.count }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+          STATE: ${{ inputs.state || '775' }}
+        run: |
+          case "$COUNT$STATE" in
+            "" | *[!0-9]*) exit 1 ;;
+          esac
+          main() {
+            cd src
+            node --max-old-space-size=8192 scripts/ci/vip_store_all.mjs --count="$COUNT" --state="$STATE" $DRY_RUN
+            code=$?
+            node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の vip-store-all で accounts.json を更新する'))"
+            exit $code
+          }
+          . .github/scripts/logged.sh
+          start_logged main
+
+      - if: always() && env.LOG != ''
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          . .github/scripts/logged.sh
+          finish_logged
