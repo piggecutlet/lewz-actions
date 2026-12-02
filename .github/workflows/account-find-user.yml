@@ -6,6 +6,8 @@ on:
         required: true
       target:
         required: true
+      server:
+        required: false
 
 concurrency:
   group: find-user
@@ -36,10 +38,11 @@ jobs:
           LOG_KEY: ${{ secrets.LOG_KEY }}
           LOGIN: ${{ inputs.login }}
           TARGET: ${{ inputs.target }}
+          SERVER: ${{ inputs.server }}
         run: |
           main() {
             cd src
-            node scripts/ci/find_user.mjs "$LOGIN" "$TARGET"
+            node scripts/ci/find_user.mjs "$LOGIN" "$TARGET" "$SERVER"
           }
           . .github/scripts/logged.sh
           start_logged main
