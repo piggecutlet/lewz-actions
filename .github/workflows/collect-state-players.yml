@@ -40,7 +40,7 @@ jobs:
           STATES: ${{ inputs.states }}
         run: |
           case "$LOGIN" in
-            "" | *[!0-9]*) exit 1 ;;
+            "" | *[!0-9,]*) exit 1 ;;
           esac
           case "$STATES" in
             all) ;;
