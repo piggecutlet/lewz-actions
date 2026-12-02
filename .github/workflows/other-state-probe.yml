@@ -7,6 +7,8 @@ on:
         required: true
       pages:
         default: "20"
+      keys:
+        default: ",Empire0"
 
 concurrency:
   group: other-state-probe
@@ -38,13 +40,14 @@ jobs:
           LOGIN: ${{ inputs.login }}
           SERVER: ${{ inputs.server }}
           PAGES: ${{ inputs.pages }}
+          KEYS: ${{ inputs.keys }}
         run: |
           case "$SERVER$PAGES" in
             "" | *[!0-9]*) exit 1 ;;
           esac
           main() {
             cd src
-            node scripts/ci/other_state_probe.mjs "$LOGIN" "$SERVER" "$PAGES"
+            node scripts/ci/other_state_probe.mjs "$LOGIN" "$SERVER" "$PAGES" "$KEYS"
           }
           . .github/scripts/logged.sh
           start_logged main
