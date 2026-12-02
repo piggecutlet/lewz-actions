@@ -1,0 +1,54 @@
+on:
+  workflow_dispatch:
+    inputs:
+      login:
+        required: true
+      server:
+        required: true
+
+concurrency:
+  group: page-jump-probe
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /api/
+            /scripts/core/
+            /savedata/
+            /scripts/ci/page_jump_probe.mjs
+
+      - env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+          LOGIN: ${{ inputs.login }}
+          SERVER: ${{ inputs.server }}
+        run: |
+          case "$SERVER" in
+            "" | *[!0-9]*) exit 1 ;;
+          esac
+          main() {
+            cd src
+            node scripts/ci/page_jump_probe.mjs "$LOGIN" "$SERVER"
+          }
+          . .github/scripts/logged.sh
+          start_logged main
+
+      - if: always() && env.LOG != ''
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          . .github/scripts/logged.sh
+          finish_logged
