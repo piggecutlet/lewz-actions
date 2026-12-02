@@ -1,0 +1,54 @@
+on:
+  workflow_dispatch:
+    inputs:
+      login:
+        required: true
+      states:
+        required: true
+
+concurrency:
+  group: collect-state-players
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /api/
+            /scripts/core/
+            /savedata/
+            /scripts/ci/collect_state_players.mjs
+            /scripts/scratch/state_players/
+
+      - env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+          GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
+          LOGIN: ${{ inputs.login }}
+          STATES: ${{ inputs.states }}
+        run: |
+          case "$LOGIN$STATES" in
+            "" | *[!0-9,]*) exit 1 ;;
+          esac
+          main() {
+            cd src && node scripts/ci/collect_state_players.mjs "$LOGIN" "$STATES"
+          }
+          . .github/scripts/logged.sh
+          start_logged main
+
+      - if: always() && env.LOG != ''
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          . .github/scripts/logged.sh
+          finish_logged
