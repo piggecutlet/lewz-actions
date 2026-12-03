@@ -9,6 +9,9 @@ on:
       over:
         type: boolean
         default: false
+      key:
+        type: boolean
+        default: false
       state:
         default: "775"
 
@@ -47,6 +50,7 @@ jobs:
           COUNT: ${{ inputs.count }}
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
           OVER: ${{ inputs.over && '--over' || '' }}
+          KEY: ${{ inputs.key && '--key' || '' }}
           STATE: ${{ inputs.state || '775' }}
         run: |
           case "$COUNT$STATE" in
@@ -54,7 +58,7 @@ jobs:
           esac
           main() {
             cd src
-            node --max-old-space-size=8192 scripts/ci/vip_store_all.mjs --count="$COUNT" --state="$STATE" $DRY_RUN $OVER
+            node --max-old-space-size=8192 scripts/ci/vip_store_all.mjs --count="$COUNT" --state="$STATE" $DRY_RUN $OVER $KEY
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の vip-store-all で accounts.json を更新する'))"
             exit $code
