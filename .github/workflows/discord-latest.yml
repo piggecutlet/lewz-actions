@@ -21,6 +21,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/ci/discord_latest.mjs
+            /scripts/ci/discord_giftcodes.txt
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -30,7 +31,17 @@ jobs:
           [[ "$CHANNEL" =~ ^[0-9]+$ ]] || exit 1
           main() {
             cd src
-            node scripts/ci/discord_latest.mjs "$CHANNEL"
+            code=0
+            node scripts/ci/discord_latest.mjs "$CHANNEL" || code=1
+            git add scripts/ci/discord_giftcodes.txt
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: CI で Discord のギフトコードを足す"
+              for i in 1 2 3 4 5; do
+                git pull --rebase && git push && break
+                sleep $((RANDOM % 20 + 5))
+              done
+            fi
+            exit $code
           }
           . .github/scripts/logged.sh
           start_logged main
