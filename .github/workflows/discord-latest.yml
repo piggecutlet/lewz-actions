@@ -3,6 +3,12 @@ on:
     inputs:
       channel:
         default: "961584921640599562"
+      start_at:
+        default: ""
+
+concurrency:
+  group: discord-latest
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -22,15 +28,30 @@ jobs:
           sparse-checkout: |
             /scripts/ci/discord_latest.mjs
             /scripts/ci/discord_giftcodes.txt
+            /scripts/ci/wait_until.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
           DISCORD_TOKEN: ${{ secrets.LEWZ_DISCORD_TOKEN }}
+          GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
           CHANNEL: ${{ inputs.channel }}
         run: |
+          start_at=$(jq -r '.inputs.start_at // ""' "$GITHUB_EVENT_PATH")
           [[ "$CHANNEL" =~ ^[0-9]+$ ]] || exit 1
+          [[ "$start_at" =~ ^[0-9TZ:+-]*$ ]] || exit 1
           main() {
             cd src
+            if [ -n "$start_at" ]; then
+              node scripts/ci/wait_until.mjs "$start_at"
+              case $? in
+                0) ;;
+                10)
+                  gh workflow run discord-latest.yml -R "$GITHUB_REPOSITORY" -f channel="$CHANNEL" -f start_at="$start_at" && echo "次の discord-latest.yml を起動した（start_at $start_at）"
+                  exit $?
+                  ;;
+                *) exit 1 ;;
+              esac
+            fi
             code=0
             node scripts/ci/discord_latest.mjs "$CHANNEL" || code=1
             git add scripts/ci/discord_giftcodes.txt
@@ -41,6 +62,8 @@ jobs:
                 sleep $((RANDOM % 20 + 5))
               done
             fi
+            next=$(date -u -d '+1 day' +%Y-%m-%dT%H:%M:%SZ)
+            gh workflow run discord-latest.yml -R "$GITHUB_REPOSITORY" -f channel="$CHANNEL" -f start_at="$next" && echo "次の discord-latest.yml を起動した（start_at $next）" || code=1
             exit $code
           }
           . .github/scripts/logged.sh
