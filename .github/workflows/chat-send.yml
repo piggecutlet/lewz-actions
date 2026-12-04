@@ -39,7 +39,9 @@ jobs:
         run: |
           main() {
             cd src
-            node scripts/core/chat_send.mjs "$TO" "$NAME" "$MSG"
+            for uid in ${NAME//,/ }; do
+              node scripts/core/chat_send.mjs "$TO" "$uid" "$MSG"
+            done
           }
           . .github/scripts/logged.sh
           start_logged main
