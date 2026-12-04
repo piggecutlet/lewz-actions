@@ -4,7 +4,7 @@ on:
       login:
         required: true
       budget:
-        default: "30000"
+        default: "70000"
 
 concurrency:
   group: collect-search-player
