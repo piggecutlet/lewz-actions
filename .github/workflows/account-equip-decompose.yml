@@ -6,6 +6,9 @@ on:
       dry_run:
         required: false
         default: "true"
+      limit:
+        required: false
+        default: ""
 
 concurrency:
   group: equip-decompose
@@ -38,13 +41,17 @@ jobs:
         run: |
           name=$(jq -r .inputs.name "$GITHUB_EVENT_PATH")
           dry=$(jq -r '.inputs.dry_run // "true"' "$GITHUB_EVENT_PATH")
+          limit=$(jq -r '.inputs.limit // ""' "$GITHUB_EVENT_PATH")
           [[ "$name" =~ ^[0-9]+$ ]] || exit 1
+          [[ "$limit" =~ ^[0-9]*$ ]] || exit 1
           main() {
             cd src
+            opt=""
+            [ -n "$limit" ] && opt="--limit=$limit"
             if [ "$dry" = "true" ]; then
-              node scripts/ci/equip_decompose.mjs "$name"
+              node scripts/ci/equip_decompose.mjs "$name" $opt
             else
-              node scripts/ci/equip_decompose.mjs "$name" --run
+              node scripts/ci/equip_decompose.mjs "$name" --run $opt
             fi
           }
           . .github/scripts/logged.sh
