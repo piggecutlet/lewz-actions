@@ -53,6 +53,9 @@ on:
         description: 小隊の結晶の確かめを飛ばす
         type: boolean
         default: false
+      no_alliance:
+        type: boolean
+        default: false
       dry_run:
         description: 1 周目に脱退させる件・作る件数・使う枠を出すだけ（何もしない）
         type: boolean
@@ -104,6 +107,7 @@ jobs:
           SEATS: ${{ inputs.seats }}
           SKIP_BUILD_BASE: ${{ inputs.skip_build_base && '--skip-build-base' || '' }}
           OFFICER: ${{ inputs.officer && '--officer' || '' }}
+          NO_ALLIANCE: ${{ inputs.no_alliance && '--no-alliance' || '' }}
           FORCE: ${{ inputs.force && '--force' || '' }}
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
@@ -137,7 +141,7 @@ jobs:
           main() {
             [ -z "$DRY_RUN" ] && gh workflow run tool-rerun-next.yml -R "$GITHUB_REPOSITORY" -f run="$GITHUB_RUN_ID" -f workflow=account-setup.yml
             cd src
-            node scripts/core/new_dev.mjs $COUNT $DELETE_ACCOUNT $SECOND_DELETE ${grow_army:+"$grow_army"} $GROW_ARMY_DEFAULT ${TARGET:+"--target=$TARGET"} ${SEC:+"--sec=$SEC"} ${SEATS:+"--seats=$SEATS"} $SKIP_BUILD_BASE $OFFICER $FIRE $FORCE $DRY_RUN --ci --state="$STATE" --grow-army-option="${GROW_ARMY:-なし}" ${VIP_CENTER:+"--vip-center=$VIP_CENTER"}
+            node scripts/core/new_dev.mjs $COUNT $DELETE_ACCOUNT $SECOND_DELETE ${grow_army:+"$grow_army"} $GROW_ARMY_DEFAULT ${TARGET:+"--target=$TARGET"} ${SEC:+"--sec=$SEC"} ${SEATS:+"--seats=$SEATS"} $SKIP_BUILD_BASE $NO_ALLIANCE $OFFICER $FIRE $FORCE $DRY_RUN --ci --state="$STATE" --grow-army-option="${GROW_ARMY:-なし}" ${VIP_CENTER:+"--vip-center=$VIP_CENTER"}
           }
           . .github/scripts/logged.sh
           start_logged main
