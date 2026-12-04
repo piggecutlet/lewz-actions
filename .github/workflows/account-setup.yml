@@ -62,6 +62,12 @@ on:
       no_rose:
         type: boolean
         default: false
+      no_gold_box:
+        type: boolean
+        default: false
+      no_diamond_report:
+        type: boolean
+        default: false
       dry_run:
         description: 1 周目に脱退させる件・作る件数・使う枠を出すだけ（何もしない）
         type: boolean
@@ -116,6 +122,8 @@ jobs:
           NO_ALLIANCE: ${{ inputs.no_alliance && '--no-alliance' || '' }}
           NO_RERUN: ${{ inputs.no_rerun && '--no-rerun' || '' }}
           NO_ROSE: ${{ inputs.no_rose && '--no-rose' || '' }}
+          NO_GOLD_BOX: ${{ inputs.no_gold_box && '--no-gold-box' || '' }}
+          NO_DIAMOND_REPORT: ${{ inputs.no_diamond_report && '--no-diamond-report' || '' }}
           FORCE: ${{ inputs.force && '--force' || '' }}
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
@@ -149,7 +157,7 @@ jobs:
           main() {
             [ -z "$DRY_RUN$NO_RERUN" ] && gh workflow run tool-rerun-next.yml -R "$GITHUB_REPOSITORY" -f run="$GITHUB_RUN_ID" -f workflow=account-setup.yml
             cd src
-            node scripts/core/new_dev.mjs $COUNT $DELETE_ACCOUNT $SECOND_DELETE ${grow_army:+"$grow_army"} $GROW_ARMY_DEFAULT ${TARGET:+"--target=$TARGET"} ${SEC:+"--sec=$SEC"} ${SEATS:+"--seats=$SEATS"} $SKIP_BUILD_BASE $NO_ALLIANCE $NO_RERUN $NO_ROSE $OFFICER $FIRE $FORCE $DRY_RUN --ci --state="$STATE" --grow-army-option="${GROW_ARMY:-なし}" ${VIP_CENTER:+"--vip-center=$VIP_CENTER"}
+            node scripts/core/new_dev.mjs $COUNT $DELETE_ACCOUNT $SECOND_DELETE ${grow_army:+"$grow_army"} $GROW_ARMY_DEFAULT ${TARGET:+"--target=$TARGET"} ${SEC:+"--sec=$SEC"} ${SEATS:+"--seats=$SEATS"} $SKIP_BUILD_BASE $NO_ALLIANCE $NO_RERUN $NO_ROSE $NO_GOLD_BOX $NO_DIAMOND_REPORT $OFFICER $FIRE $FORCE $DRY_RUN --ci --state="$STATE" --grow-army-option="${GROW_ARMY:-なし}" ${VIP_CENTER:+"--vip-center=$VIP_CENTER"}
           }
           . .github/scripts/logged.sh
           start_logged main
