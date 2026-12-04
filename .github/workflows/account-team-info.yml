@@ -28,7 +28,7 @@ jobs:
         run: |
           uids=$(jq -r .inputs.uids "$GITHUB_EVENT_PATH")
           case "$uids" in
-            "" | *[!0-9,]*) exit 1 ;;
+            "" | *[!0-9,:]*) exit 1 ;;
           esac
           main() {
             cd src
