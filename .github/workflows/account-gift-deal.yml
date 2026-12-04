@@ -1,0 +1,60 @@
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        required: true
+      deals:
+        required: true
+      dry_run:
+        type: boolean
+        default: false
+
+concurrency:
+  group: gift-deal
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout: |
+            api
+            scripts/core
+            savedata
+
+      - env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+          FROM: ${{ inputs.from }}
+          DEALS: ${{ inputs.deals }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          case "$FROM" in
+            "" | *[!0-9]*) exit 1 ;;
+          esac
+          case "$DEALS" in
+            "" | *[!0-9x+:\;]*) exit 1 ;;
+          esac
+          main() {
+            cd src
+            IFS=';' read -ra specs <<< "$DEALS"
+            node scripts/core/gift_deal.mjs "$FROM" "${specs[@]}" $DRY_RUN
+          }
+          . .github/scripts/logged.sh
+          start_logged main
+
+      - if: always() && env.LOG != ''
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          . .github/scripts/logged.sh
+          finish_logged
