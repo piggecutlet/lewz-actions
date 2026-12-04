@@ -68,9 +68,6 @@ jobs:
             *[!0-9,]*) exit 1 ;;
           esac
           to=$(jq -r '.inputs.to // ""' "$GITHUB_EVENT_PATH")
-          if [ -z "$to" ] && [ "$STATE" = 775 ]; then
-            to=977116000775
-          fi
           case "$to" in
             "" | *[!0-9]*) exit 1 ;;
           esac
@@ -84,9 +81,6 @@ jobs:
               fi
               node scripts/ci/resource_support.mjs "$names" --state="$STATE" $kinds --to="$to" --buy --dry
               exit $?
-            fi
-            if [ "$STATE" = 775 ] && [ "$to" = "977116000775" ]; then
-              node scripts/core/join_alliance.mjs "$names"
             fi
             code=0
             if [ -n "$teleport" ]; then
