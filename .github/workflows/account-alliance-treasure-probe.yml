@@ -5,6 +5,12 @@ on:
         required: true
       seq:
         required: false
+      dig:
+        required: false
+      ask:
+        required: false
+      help:
+        required: false
 
 permissions:
   contents: write
@@ -36,9 +42,15 @@ jobs:
           case "$seq" in
             *[!0-9a-zA-Z_:,-]*) exit 1 ;;
           esac
+          dig=$(jq -r '.inputs.dig // "0"' "$GITHUB_EVENT_PATH")
+          ask=$(jq -r '.inputs.ask // ""' "$GITHUB_EVENT_PATH")
+          help=$(jq -r '.inputs.help // "0"' "$GITHUB_EVENT_PATH")
+          case "$dig$help" in
+            *[!0-9]*) exit 1 ;;
+          esac
           main() {
             cd src
-            node scripts/core/alliance_treasure_probe.mjs "$name" ${seq:+--seq=$seq}
+            node scripts/core/alliance_treasure_probe.mjs "$name" ${seq:+--seq=$seq} --dig=$dig ${ask:+--ask} --help=$help
           }
           . .github/scripts/logged.sh
           start_logged main
