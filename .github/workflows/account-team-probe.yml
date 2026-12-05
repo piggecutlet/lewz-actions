@@ -1,0 +1,57 @@
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        required: true
+      uids:
+        required: true
+      a:
+        default: ""
+      b:
+        default: ""
+      c:
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout: |
+            api
+            scripts/core
+            savedata
+
+      - env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          mode=$(jq -r .inputs.mode "$GITHUB_EVENT_PATH")
+          uids=$(jq -r .inputs.uids "$GITHUB_EVENT_PATH")
+          a=$(jq -r .inputs.a "$GITHUB_EVENT_PATH")
+          b=$(jq -r .inputs.b "$GITHUB_EVENT_PATH")
+          c=$(jq -r .inputs.c "$GITHUB_EVENT_PATH")
+          case "$mode$uids$a$b$c" in
+            *[!0-9a-z,]*) exit 1 ;;
+          esac
+          main() {
+            cd src
+            node scripts/core/team_probe.mjs "$mode" "$uids" "$a" "$b" "$c"
+          }
+          . .github/scripts/logged.sh
+          start_logged main
+
+      - if: always() && env.LOG != ''
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          . .github/scripts/logged.sh
+          finish_logged
