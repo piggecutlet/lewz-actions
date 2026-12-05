@@ -1,0 +1,54 @@
+on:
+  workflow_dispatch:
+    inputs:
+      helper:
+        required: true
+      helper2:
+        required: true
+      diggers:
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout: |
+            api
+            scripts/core
+            savedata
+
+      - env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          helper=$(jq -r .inputs.helper "$GITHUB_EVENT_PATH")
+          helper2=$(jq -r .inputs.helper2 "$GITHUB_EVENT_PATH")
+          diggers=$(jq -r .inputs.diggers "$GITHUB_EVENT_PATH")
+          case "$helper$helper2$diggers" in
+            "" | *[!0-9,]*) exit 1 ;;
+          esac
+          main() {
+            cd src
+            node scripts/core/alliance_treasure_multi.mjs "$helper" "$helper2" "$diggers"
+          }
+          . .github/scripts/logged.sh
+          start_logged main
+          exit $CODE
+
+      - if: always()
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          [ -n "$LOG" ] && [ -f "$LOG" ] || exit 0
+          . .github/scripts/logged.sh
+          CODE=0
+          finish_logged
