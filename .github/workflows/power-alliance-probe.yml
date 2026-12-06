@@ -3,6 +3,8 @@ on:
     inputs:
       login:
         required: true
+      name:
+        default: probe
 
 concurrency:
   group: power-alliance-probe
@@ -32,12 +34,16 @@ jobs:
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
           LOGIN: ${{ inputs.login }}
+          NAME: ${{ inputs.name || 'probe' }}
         run: |
           case "$LOGIN" in
             "" | *[!0-9]*) exit 1 ;;
           esac
+          case "$NAME" in
+            "" | *[!a-z]*) exit 1 ;;
+          esac
           main() {
-            cd src && node scripts/ci/power_alliance_probe.mjs "$LOGIN"
+            cd src && node scripts/ci/power_alliance_probe.mjs "$LOGIN" "$NAME"
           }
           . .github/scripts/logged.sh
           start_logged main
