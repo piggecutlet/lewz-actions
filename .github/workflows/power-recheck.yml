@@ -28,6 +28,7 @@ jobs:
             /web_local/savedata/
             /scripts/ci/power_recheck.mjs
             /scripts/scratch/power_recheck_targets.json
+            /scripts/scratch/power_recheck_result.jsonl
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
