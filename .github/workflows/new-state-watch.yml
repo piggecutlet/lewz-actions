@@ -31,7 +31,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/new_state_watch.mjs
 
       - env:

@@ -22,7 +22,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/scratch/cave_panel_baseline.mjs
 
       - env:

@@ -43,7 +43,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/weapon_science.mjs
             /scripts/ci/officer_key.mjs
             /scripts/ci/item_buy.mjs

@@ -24,7 +24,7 @@ jobs:
             /AGENTS.md
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/version_check_xml.mjs
 
       - env:

@@ -23,7 +23,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/giant_weapon_equip_each.mjs
             /decompile/resources/WarZDoc/config/weapon_equip.xml
 

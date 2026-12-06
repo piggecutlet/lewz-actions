@@ -30,7 +30,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/swap_seat.mjs
 
       - env:

@@ -27,7 +27,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/collect_search_player.mjs
             /scripts/skip/collect-search-player.txt
             /scripts/scratch/search_player_empire0/

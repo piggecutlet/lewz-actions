@@ -27,7 +27,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/al_dismiss.mjs
 
       - env:
@@ -42,9 +42,9 @@ jobs:
             cd src
             node scripts/ci/al_dismiss.mjs "$name" $KICK_ALL
             code=$?
-            git add savedata/alliances.json
-            if ! git diff --cached --quiet -- savedata/alliances.json; then
-              git commit -m "chore: CI で同盟を解散し、alliances.json から消す" -- savedata/alliances.json
+            git add web_local/savedata/alliances.json
+            if ! git diff --cached --quiet -- web_local/savedata/alliances.json; then
+              git commit -m "chore: CI で同盟を解散し、alliances.json から消す" -- web_local/savedata/alliances.json
             fi
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI で同盟を解散し、accounts.json を更新する'))"
             exit $code

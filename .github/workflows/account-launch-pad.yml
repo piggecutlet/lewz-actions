@@ -34,7 +34,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /decompile/resources/obb/assets/WorldMap.tmx
 
       - env:

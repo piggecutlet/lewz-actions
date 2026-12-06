@@ -30,7 +30,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/search_player_page_check.mjs
 
       - env:

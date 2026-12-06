@@ -44,7 +44,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.activity.xml
             /scripts/ci/leave_alliance.mjs
@@ -80,9 +80,9 @@ jobs:
             cd src
             node scripts/core/vip_gift_10m.mjs "$name" $opts
             code=$?
-            git add savedata/alliances.json
-            if ! git diff --cached --quiet -- savedata/alliances.json; then
-              git commit -m "chore: CI の vip-gift-10m で同盟の startAfter を 4 時間後にする" -- savedata/alliances.json
+            git add web_local/savedata/alliances.json
+            if ! git diff --cached --quiet -- web_local/savedata/alliances.json; then
+              git commit -m "chore: CI の vip-gift-10m で同盟の startAfter を 4 時間後にする" -- web_local/savedata/alliances.json
             fi
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の vip-gift-10m で accounts.json を更新する'))"
             exit $code

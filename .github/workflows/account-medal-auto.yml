@@ -29,7 +29,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/medal_auto.mjs
 
       - env:

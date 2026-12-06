@@ -25,7 +25,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/update_resources.mjs
             /scripts/ci/unzip_utf8.py
             /decompile/resources/

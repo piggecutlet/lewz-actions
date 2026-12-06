@@ -24,7 +24,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/skip/schedule-manual-daily.txt
             /scripts/ci/bulk_reward.mjs
 

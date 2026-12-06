@@ -26,7 +26,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/deviceid_test.mjs
 
       - env:

@@ -25,7 +25,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/world_power_fill.mjs
             /scripts/ci/world_players_merge.mjs
             /scripts/scratch/country_members_last_online.json

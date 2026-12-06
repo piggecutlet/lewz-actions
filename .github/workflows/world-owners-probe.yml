@@ -35,7 +35,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/world_owners_probe.mjs
             /scripts/scratch/world_owners_*.json
 

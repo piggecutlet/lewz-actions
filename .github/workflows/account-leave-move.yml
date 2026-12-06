@@ -34,7 +34,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/leave_random_move.mjs
             /scripts/ci/retreat_city.mjs
 

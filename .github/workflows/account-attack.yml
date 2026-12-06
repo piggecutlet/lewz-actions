@@ -49,7 +49,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /decompile/resources/obb/assets/WorldMap.tmx
             /scripts/ci/leave_random_move.mjs
             /scripts/ci/leave_alliance.mjs

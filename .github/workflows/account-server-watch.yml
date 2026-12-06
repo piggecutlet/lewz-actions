@@ -28,7 +28,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/server_watch.mjs
 
       - timeout-minutes: 345

@@ -23,7 +23,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/alliance_rank_save.mjs
 
       - env:
@@ -37,7 +37,7 @@ jobs:
             cd src
             code=0
             node scripts/ci/alliance_rank_save.mjs "$name" || code=1
-            git add savedata/alliances.json
+            git add web_local/savedata/alliances.json
             if ! git diff --cached --quiet; then
               git commit -m "chore: CI で同盟の順位（alliances.json）を更新する"
               for i in 1 2 3 4 5; do

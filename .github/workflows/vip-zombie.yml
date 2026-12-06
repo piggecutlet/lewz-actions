@@ -31,7 +31,7 @@ jobs:
             /api/
             /scripts/core/
             /scripts/skip/
-            /savedata/
+            /web_local/savedata/
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.activity.xml
 

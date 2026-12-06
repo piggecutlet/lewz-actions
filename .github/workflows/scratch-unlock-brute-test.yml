@@ -27,7 +27,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/scratch/unlock_brute_test.mjs
 
       - env:

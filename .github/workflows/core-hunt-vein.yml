@@ -57,7 +57,7 @@ jobs:
             scripts/core
             scripts/ci
             scripts/skip
-            savedata
+            web_local/savedata
 
       - id: hunt
         env:

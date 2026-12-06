@@ -32,7 +32,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/hero_kill.mjs
             /scripts/ci/hero_level_read.mjs
             /scripts/ci/wait_until.mjs

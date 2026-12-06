@@ -36,7 +36,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/mail_bind_test.mjs
             /scripts/ci/mail_bind_mailboxes.json
 

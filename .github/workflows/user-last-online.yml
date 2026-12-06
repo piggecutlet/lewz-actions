@@ -36,7 +36,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/user_last_online.mjs
 
       - env:

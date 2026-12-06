@@ -32,7 +32,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/vip_shelter_up.mjs
 
       - timeout-minutes: 345

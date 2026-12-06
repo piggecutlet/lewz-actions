@@ -68,7 +68,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/gift_soldier.mjs
             /scripts/ci/leave_alliance.mjs
             /decompile/resources/obb/assets/WorldMap.tmx

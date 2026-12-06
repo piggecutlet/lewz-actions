@@ -56,7 +56,7 @@ jobs:
             api
             scripts/core
             scripts/ci
-            savedata
+            web_local/savedata
 
       - id: hunt
         env:

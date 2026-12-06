@@ -27,7 +27,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/country_chat_all.mjs
             /scripts/ci/country_members_last_online.mjs
             /scripts/scratch/country_members_last_online.json

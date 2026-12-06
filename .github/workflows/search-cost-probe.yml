@@ -22,7 +22,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/search_cost_probe.mjs
 
       - env:

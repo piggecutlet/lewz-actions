@@ -2,7 +2,6 @@ on:
   workflow_dispatch:
     inputs:
       id:
-        description: 自分の同盟の ID（775_001 など）。savedata/alliances.json に無ければ作る
         required: true
       name:
         description: 同盟の名前（英数字と空白で 3〜20 文字）。略称は先頭 3 文字
@@ -32,7 +31,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -57,9 +56,9 @@ jobs:
             cd src
             node scripts/core/alliance_name.mjs "$id" "$name" ${creator:+"$creator"} ${abbr:+"--abbr=$abbr"}
             code=$?
-            git add savedata/alliances.json
-            if ! git diff --cached --quiet -- savedata/alliances.json; then
-              git commit -m "chore: CI で同盟 $id の名前を $name にする" -- savedata/alliances.json
+            git add web_local/savedata/alliances.json
+            if ! git diff --cached --quiet -- web_local/savedata/alliances.json; then
+              git commit -m "chore: CI で同盟 $id の名前を $name にする" -- web_local/savedata/alliances.json
             fi
             git add scripts/core/taken_names.json
             if ! git diff --cached --quiet -- scripts/core/taken_names.json; then

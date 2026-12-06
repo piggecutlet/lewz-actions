@@ -23,7 +23,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/skip/account-gift-soldier.txt
 
       - env:

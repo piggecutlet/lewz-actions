@@ -27,7 +27,7 @@ jobs:
             /api/
             /scripts/core/
             /scripts/skip/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/vip_store_read.mjs
             /scripts/scratch/a.json
             /scripts/scratch/b.json

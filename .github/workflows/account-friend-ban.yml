@@ -38,7 +38,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/friend_ban.mjs
 
       - env:

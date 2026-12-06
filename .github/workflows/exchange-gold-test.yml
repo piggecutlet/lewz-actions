@@ -34,7 +34,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/exchange_gold_test.mjs
             /decompile/resources/ja/ja_ilocalize_base.json
 

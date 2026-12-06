@@ -22,7 +22,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/offline_probe.mjs
             /scripts/scratch/country_members_lowest_power.json
 

@@ -28,7 +28,7 @@ jobs:
             /api/
             /scripts/core/
             /scripts/skip/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/vip_protect.mjs
 
       - timeout-minutes: 345

@@ -38,7 +38,7 @@ jobs:
             /api/
             /scripts/core/
             /scripts/skip/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/vip_train.mjs
             /scripts/ci/officer_key.mjs
             /scripts/ci/vip_protect.mjs

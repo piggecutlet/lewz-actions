@@ -32,7 +32,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /savedata/
+            /web_local/savedata/
             /scripts/ci/member_rank_set.mjs
 
       - env:
