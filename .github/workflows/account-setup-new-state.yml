@@ -58,7 +58,7 @@ jobs:
             done
             pkill -KILL -f 'scripts/(core|ci)/'
             cd src
-            node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の /account:setup-new-state で accounts.json を更新する'))"
+            node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の /account-setup-new-state で accounts.json を更新する'))"
           ) >> "$LOG" 2>&1
           set -e
           . .github/scripts/logged.sh
