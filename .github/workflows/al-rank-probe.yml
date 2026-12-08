@@ -27,7 +27,7 @@ jobs:
             /api/
             /scripts/core/
             /web_local/savedata/
-            /scripts/ci/al_rank_probe.mjs
+            /scripts/ci/alliance-rank/al_rank_probe.mjs
             /scripts/scratch/country_members_lowest_power.json
             /scripts/scratch/alliance_rank_all.json
             /scripts/scratch/alliance_rank_members.json
@@ -40,7 +40,7 @@ jobs:
             *[!0-9]*) exit 1 ;;
           esac
           main() {
-            cd src && node scripts/ci/al_rank_probe.mjs ${state:+--state=$state}
+            cd src && node scripts/ci/alliance-rank/al_rank_probe.mjs ${state:+--state=$state}
           }
           . .github/scripts/logged.sh
           start_logged main
