@@ -32,8 +32,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/vip_shelter_up.mjs
 
       - timeout-minutes: 345
         env:
@@ -53,7 +53,7 @@ jobs:
           esac
           main() {
             cd src
-            node --max-old-space-size=8192 scripts/ci/vip_shelter_up.mjs "$name" --steps="$STEPS" --goal="$GOAL" --state="$STATE"
+            node --max-old-space-size=8192 scripts/ci/vip/vip_shelter_up.mjs "$name" --steps="$STEPS" --goal="$GOAL" --state="$STATE"
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の vip-shelter-up で accounts.json を更新する'))"
             exit $code

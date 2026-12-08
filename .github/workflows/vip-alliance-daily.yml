@@ -44,12 +44,11 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /scripts/skip/
+            /scripts/ci/
+            /scripts/ci/skip/
             /web_local/savedata/
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.activity.xml
-            /scripts/ci/diamond_shield_read.mjs
-            /scripts/ci/leave_alliance.mjs
 
       - timeout-minutes: 300
         env:
@@ -89,36 +88,36 @@ jobs:
               sleep 10
             done
             names=$(node -e "Promise.all([import('./scripts/core/_readme.mjs'),import('./scripts/core/_kinds.mjs')]).then(([{readAccounts},{KIND}])=>{console.log((readAccounts()[process.argv[1]]||[]).filter((a)=>(a.home||a.kind===KIND.VMS)&&(a.note||'').includes('VIP')).map((a)=>a.gameUid).join(','))})" "$STATE")
-            node scripts/core/shield.mjs "$names" || true
-            node scripts/core/vip_unlock.mjs "$names" || true
+            node scripts/ci/vip/shield.mjs "$names" || true
+            node scripts/ci/vip/vip_unlock.mjs "$names" || true
             if [ "$morning" = "true" ] || [ "$(TZ=JST-9 date +%H)" -lt 12 ]; then
-              node scripts/core/vip_store.mjs "$names" || true
-              node scripts/core/use_skill.mjs "$names" || true
-              node scripts/core/train_army.mjs "$names" --zombie-only || true
-              node scripts/core/vip_boost.mjs "$names" --train-zombie || true
-              node scripts/core/train_army.mjs "$names" --zombie-only || true
+              node scripts/ci/vip/vip_store.mjs "$names" || true
+              node scripts/ci/officer/use_skill.mjs "$names" || true
+              node scripts/ci/grow-army/train_army.mjs "$names" --zombie-only || true
+              node scripts/ci/vip/vip_boost.mjs "$names" --train-zombie || true
+              node scripts/ci/grow-army/train_army.mjs "$names" --zombie-only || true
                 for id in $(node -e "import('./scripts/core/_readme.mjs').then(({readAccounts})=>{console.log([...new Set((readAccounts()[process.argv[1]]||[]).map((a)=>a.home).filter(Boolean))].sort().join(' '))})" "$STATE"); do
                   unlocked=$(node -e "import('./scripts/core/_readme.mjs').then(({readAccounts})=>{console.log((readAccounts()[process.argv[1]]||[]).filter((a)=>a.home===process.argv[2]&&(a.note||'').includes('VIP')&&a.vipStore===1).map((a)=>a.gameUid).join(','))})" "$STATE" "$id")
                   read -r approver approver_name < <(node -e "Promise.all([import('./scripts/core/_state.mjs'),import('./scripts/core/_readme.mjs')]).then(([{allianceById},{readAccounts}])=>{const id=allianceById(process.argv[1])['承認']||'';console.log(id,(Object.values(readAccounts()).flat().find((a)=>a.gameUid===id)||{}).name||'')})" "$id")
                   if [ -n "$unlocked" ]; then
-                    unlocked=$(node scripts/core/vip_send.mjs "$unlocked" --check | tee -a /dev/stderr | sed -n 's/^送れる //p')
+                    unlocked=$(node scripts/ci/vip/vip_send.mjs "$unlocked" --check | tee -a /dev/stderr | sed -n 's/^送れる //p')
                   fi
                   echo "$id の解禁済みの VIP を 775_001 へ入れて贈る（承認役 $approver_name）"
                   for part in "$(echo "$unlocked" | cut -d, -f1-56)" "$(echo "$unlocked" | cut -d, -f57- -s)"; do
                     if [ -z "$part" ] || [ -z "$approver" ]; then continue; fi
-                    node scripts/ci/leave_alliance.mjs "$part" || true
-                    node scripts/core/join_alliance.mjs "$part" || true
-                    node scripts/core/vip_send.mjs "$part" || true
-                    node scripts/ci/leave_alliance.mjs "$part" || true
-                    node scripts/core/join_alliance.mjs "$part" --leader="$approver" || true
+                    node scripts/ci/alliance/leave_alliance.mjs "$part" || true
+                    node scripts/ci/alliance/join_alliance.mjs "$part" || true
+                    node scripts/ci/vip/vip_send.mjs "$part" || true
+                    node scripts/ci/alliance/leave_alliance.mjs "$part" || true
+                    node scripts/ci/alliance/join_alliance.mjs "$part" --leader="$approver" || true
                   done
-                  node scripts/core/vip_alliance_rank.mjs --state="$STATE" --alliance="$id" || true
+                  node scripts/ci/vip/vip_alliance_rank.mjs --state="$STATE" --alliance="$id" || true
                 done
               restart=1
             else
-              node scripts/core/train_army.mjs "$names" --zombie-only || true
+              node scripts/ci/grow-army/train_army.mjs "$names" --zombie-only || true
             fi
-            node scripts/ci/diamond_shield_read.mjs "$names" --state="$STATE" || true
+            node scripts/ci/vip/diamond_shield_read.mjs "$names" --state="$STATE" || true
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の vip-tms でダイヤを読み、accounts.json を更新する'))"
           }
           . .github/scripts/logged.sh

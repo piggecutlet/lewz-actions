@@ -57,7 +57,7 @@ jobs:
           [ -n "$limit" ] && flags="$flags --limit=$limit"
           main() {
             cd src
-            node scripts/ci/item_buy_all.mjs "$names" $flags
+            node scripts/ci/item/item_buy_all.mjs "$names" $flags
           }
           . .github/scripts/logged.sh
           start_logged main

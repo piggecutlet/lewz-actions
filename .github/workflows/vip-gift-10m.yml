@@ -44,10 +44,10 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.activity.xml
-            /scripts/ci/leave_alliance.mjs
 
       - timeout-minutes: 300
         env:
@@ -78,7 +78,7 @@ jobs:
               fi
             done
             cd src
-            node scripts/core/vip_gift_10m.mjs "$name" $opts
+            node scripts/ci/vip/vip_gift_10m.mjs "$name" $opts
             code=$?
             git add web_local/savedata/alliances.json
             if ! git diff --cached --quiet -- web_local/savedata/alliances.json; then

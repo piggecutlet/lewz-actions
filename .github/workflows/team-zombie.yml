@@ -36,6 +36,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/vercel/
+            /scripts/ci/
             /web_local/savedata/
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.activity.xml
@@ -64,15 +66,15 @@ jobs:
               team="$NAMES"
             fi
             if [ -n "$LIMIT" ]; then
-              node scripts/core/zombie_hunt.mjs "$team" "$LIMIT" --diamond --ignore-task
+              node scripts/ci/team/zombie_hunt.mjs "$team" "$LIMIT" --diamond --ignore-task
               exit $?
             fi
-            node scripts/core/team_speed.mjs "$team" || true
-            node scripts/core/zombie_hunt.mjs "$team" --diamond
+            node scripts/ci/team/team_speed.mjs "$team" || true
+            node scripts/ci/team/zombie_hunt.mjs "$team" --diamond
             c=$?
             manual=$(node -e "import('./scripts/core/_state.mjs').then(({stateOf})=>{console.log(stateOf(process.argv[1]).manual.join(','))})" "$STATE")
-            node scripts/core/team_receive.mjs "$manual" || true
-            node scripts/core/start_setup.mjs --state="$STATE"
+            node scripts/ci/team/team_receive.mjs "$manual" || true
+            node scripts/ci/setup/start_setup.mjs --state="$STATE"
             exit $c
           }
           . .github/scripts/logged.sh

@@ -80,6 +80,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.activity.xml
@@ -155,7 +156,7 @@ jobs:
           fi
           main() {
             cd src
-            printf '%s\n' ${target//,/ } | xargs -P 10 -I{} node scripts/core/weapon_troop_up.mjs {} $opt ${gift_arg:+"$gift_arg"}
+            printf '%s\n' ${target//,/ } | xargs -P 10 -I{} node scripts/ci/giant-weapon/weapon_troop_up.mjs {} $opt ${gift_arg:+"$gift_arg"}
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の weapon-troop-up で accounts.json を更新する'))"
             exit $code

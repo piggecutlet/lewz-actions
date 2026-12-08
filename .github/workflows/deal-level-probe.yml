@@ -38,7 +38,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/deal_level_probe.mjs "$from" "$to"
+            node scripts/ci/world/deal_level_probe.mjs "$from" "$to"
           }
           . .github/scripts/logged.sh
           start_logged main

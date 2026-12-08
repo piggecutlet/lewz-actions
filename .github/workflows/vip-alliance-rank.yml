@@ -24,6 +24,7 @@ jobs:
           sparse-checkout: |
             api
             scripts/core
+            scripts/ci
             web_local/savedata
 
       - env:
@@ -39,7 +40,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/core/vip_alliance_rank.mjs ${state:+"--state=$state"} ${approver:+"--approver=$approver"}
+            node scripts/ci/vip/vip_alliance_rank.mjs ${state:+"--state=$state"} ${approver:+"--approver=$approver"}
           }
           . .github/scripts/logged.sh
           start_logged main

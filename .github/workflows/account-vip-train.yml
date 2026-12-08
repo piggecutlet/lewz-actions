@@ -37,11 +37,9 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /scripts/skip/
+            /scripts/ci/
+            /scripts/ci/skip/
             /web_local/savedata/
-            /scripts/ci/vip_train.mjs
-            /scripts/ci/officer_key.mjs
-            /scripts/ci/vip_protect.mjs
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.activity.xml
 
@@ -61,7 +59,7 @@ jobs:
           esac
           main() {
             cd src
-            node --max-old-space-size=8192 scripts/ci/vip_train.mjs --zombie="$ZOMBIE" --vehicle="$VEHICLE" --zombie-amount="$ZOMBIE_AMOUNT" --vehicle-amount="$VEHICLE_AMOUNT" --state="$STATE" $DRY_RUN
+            node --max-old-space-size=8192 scripts/ci/vip/vip_train.mjs --zombie="$ZOMBIE" --vehicle="$VEHICLE" --zombie-amount="$ZOMBIE_AMOUNT" --vehicle-amount="$VEHICLE_AMOUNT" --state="$STATE" $DRY_RUN
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の vip-train で accounts.json を更新する'))"
             exit $code

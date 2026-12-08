@@ -28,8 +28,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/search_player_check.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -41,7 +41,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/search_player_check.mjs "$LOGIN" "$COUNT"
+            node scripts/ci/search/search_player_check.mjs "$LOGIN" "$COUNT"
           }
           . .github/scripts/logged.sh
           start_logged main

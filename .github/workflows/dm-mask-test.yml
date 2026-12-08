@@ -25,6 +25,7 @@ jobs:
           sparse-checkout: |
             api
             scripts/core
+            scripts/vercel
             scripts/ci
             web_local/savedata
 
@@ -40,7 +41,7 @@ jobs:
           done
           main() {
             cd src
-            node scripts/ci/dm_mask_test.mjs "$a" "$b"
+            node scripts/ci/dm/dm_mask_test.mjs "$a" "$b"
           }
           . .github/scripts/logged.sh
           start_logged main

@@ -25,8 +25,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/cross_move.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -36,7 +36,7 @@ jobs:
           [[ "$uid" =~ ^[0-9]+$ ]] || exit 1
           [[ "$state" =~ ^[0-9]+$ ]] || exit 1
           main() {
-            cd src && node scripts/ci/cross_move.mjs "$uid" "$state"
+            cd src && node scripts/ci/move/cross_move.mjs "$uid" "$state"
           }
           . .github/scripts/logged.sh
           start_logged main

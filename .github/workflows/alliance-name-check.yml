@@ -29,8 +29,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/al_create.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -53,7 +53,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/al_create.mjs "$name" "$alliance" "$abbr" "$keys"
+            node scripts/ci/alliance/al_create.mjs "$name" "$alliance" "$abbr" "$keys"
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI で同盟の作成を試し、accounts.json を更新する'))"
             exit $code

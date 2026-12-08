@@ -26,8 +26,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/leader_transfer.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -39,7 +39,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/leader_transfer.mjs "$from" "$to"
+            node scripts/ci/alliance/leader_transfer.mjs "$from" "$to"
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI で盟主を譲り、accounts.json を更新する'))"
             exit $code

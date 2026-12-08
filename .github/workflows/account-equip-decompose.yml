@@ -32,8 +32,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/equip_decompose.mjs
             /decompile/resources/WarZDoc/config/equip_info.xml
 
       - env:
@@ -49,9 +49,9 @@ jobs:
             opt=""
             [ -n "$limit" ] && opt="--limit=$limit"
             if [ "$dry" = "true" ]; then
-              node scripts/ci/equip_decompose.mjs "$name" $opt
+              node scripts/ci/equip/equip_decompose.mjs "$name" $opt
             else
-              node scripts/ci/equip_decompose.mjs "$name" --run $opt
+              node scripts/ci/equip/equip_decompose.mjs "$name" --run $opt
             fi
           }
           . .github/scripts/logged.sh

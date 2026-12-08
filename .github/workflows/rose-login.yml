@@ -47,7 +47,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /scripts/ci/wait_until.mjs
+            /scripts/ci/
             /web_local/savedata/
 
       - env:
@@ -80,7 +80,7 @@ jobs:
           main() {
             cd src
             if [ -n "$start_at" ]; then
-              node scripts/ci/wait_until.mjs "$start_at"
+              node scripts/ci/tool/wait_until.mjs "$start_at"
               case $? in
                 0) next="" ;;
                 10) next="$start_at" ;;
@@ -89,7 +89,7 @@ jobs:
               gh workflow run rose-login.yml -R "$GITHUB_REPOSITORY" -f receivers="$receivers" -f deadline="$deadline" -f parallel="$PARALLEL" -f senders="$SENDERS" -f sample="$SAMPLE" -f start_at="$next" && echo "次の rose-login.yml を起動した（start_at ${next:-なし}）"
               exit $?
             fi
-            node --max-old-space-size=8192 scripts/core/purple_rose.mjs "$receivers" "$SENDERS" $mode --deadline="$deadline" --parallel="$PARALLEL"
+            node --max-old-space-size=8192 scripts/ci/rose/purple_rose.mjs "$receivers" "$SENDERS" $mode --deadline="$deadline" --parallel="$PARALLEL"
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の rose-login で accounts.json を更新する'))"
             exit $code

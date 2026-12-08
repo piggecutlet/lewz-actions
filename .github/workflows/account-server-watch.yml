@@ -28,8 +28,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/server_watch.mjs
 
       - timeout-minutes: 345
         env:
@@ -42,7 +42,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/server_watch.mjs "$name" --interval="$INTERVAL"
+            node scripts/ci/account/server_watch.mjs "$name" --interval="$INTERVAL"
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の server-watch で accounts.json を更新する'))"
             exit $code

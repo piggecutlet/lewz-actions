@@ -31,8 +31,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/diamond_box_open.mjs
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.activity.xml
 
@@ -48,7 +48,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/diamond_box_open.mjs --limit="$LIMIT" --state="$STATE" $OPEN
+            node scripts/ci/item/diamond_box_open.mjs --limit="$LIMIT" --state="$STATE" $OPEN
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の diamond-box-open で accounts.json を更新する'))"
             exit $code

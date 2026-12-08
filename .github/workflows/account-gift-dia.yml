@@ -37,8 +37,9 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/vercel/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/gift_dia.mjs
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.system.xml
 
@@ -62,7 +63,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/gift_dia.mjs --total="$TOTAL" ${NUM:+"--num=$NUM"} --limit="$LIMIT" --state="$STATE" ${UUID:+"--uuid=$UUID"} $DRY_RUN
+            node scripts/ci/gift/gift_dia.mjs --total="$TOTAL" ${NUM:+"--num=$NUM"} --limit="$LIMIT" --state="$STATE" ${UUID:+"--uuid=$UUID"} $DRY_RUN
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の gift-dia で accounts.json を更新する'))"
             exit $code

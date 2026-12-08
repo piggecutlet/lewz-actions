@@ -46,10 +46,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/lab_science.mjs
-            /scripts/ci/officer_key.mjs
-            /scripts/ci/item_buy.mjs
             /decompile/resources/WarZDoc/config/database.system.xml
             /web/scripts/
             /web/item-measured.json
@@ -77,14 +75,14 @@ jobs:
           main() {
             cd src
             if [ "$dry" = "true" ] || [ "$repeat" != "true" ]; then
-              node scripts/ci/lab_science.mjs "$name" "$node" $flag
+              node scripts/ci/lab-science/lab_science.mjs "$name" "$node" $flag
               return
             fi
             buy=0
             keys=0
             while true; do
               rc=0
-              node scripts/ci/lab_science.mjs "$name" "$node" $flag || rc=$?
+              node scripts/ci/lab-science/lab_science.mjs "$name" "$node" $flag || rc=$?
               if [ "$rc" = "0" ]; then
                 return 0
               elif [ "$rc" = "6" ]; then
@@ -95,17 +93,17 @@ jobs:
                 buy=$((buy + 1))
                 [ "$buy" -gt 60 ] && return 4
                 rc=0
-                node scripts/ci/item_buy.mjs "$name" "$goods:$goods_num" || rc=$?
+                node scripts/ci/item/item_buy.mjs "$name" "$goods:$goods_num" || rc=$?
                 if [ "$rc" != "0" ]; then
                   keys=$((keys + 1))
                   [ "$keys" -gt 80 ] && return 5
-                  node scripts/ci/officer_key.mjs "$name" "$diamonds" --no-gift || return $?
-                  node scripts/ci/item_buy.mjs "$name" "$goods:$goods_num" || return $?
+                  node scripts/ci/officer/officer_key.mjs "$name" "$diamonds" --no-gift || return $?
+                  node scripts/ci/item/item_buy.mjs "$name" "$goods:$goods_num" || return $?
                 fi
               elif [ "$rc" = "5" ]; then
                 keys=$((keys + 1))
                 [ "$keys" -gt 80 ] && return 5
-                node scripts/ci/officer_key.mjs "$name" "$diamonds" --no-gift || return $?
+                node scripts/ci/officer/officer_key.mjs "$name" "$diamonds" --no-gift || return $?
               else
                 return "$rc"
               fi

@@ -22,8 +22,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/alliance-rank/alliance_rank_serverid_probe.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}

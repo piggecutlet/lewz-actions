@@ -46,6 +46,7 @@ jobs:
           sparse-checkout: |
             api
             scripts/core
+            scripts/ci
             web_local/savedata
 
       - env:
@@ -67,7 +68,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/core/core_fusion.mjs "$name" "--op=$op" "--lv=$lv" "--count=$count" "--stop=$stop"
+            node scripts/ci/core-hunt/core_fusion.mjs "$name" "--op=$op" "--lv=$lv" "--count=$count" "--stop=$stop"
           }
           . .github/scripts/logged.sh
           start_logged main

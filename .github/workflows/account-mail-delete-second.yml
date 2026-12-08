@@ -28,7 +28,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /scripts/ci/wait_until.mjs
+            /scripts/ci/
             /web_local/savedata/
 
       - env:
@@ -44,7 +44,7 @@ jobs:
           main() {
             cd src
             if [ -n "$start_at" ]; then
-              node scripts/ci/wait_until.mjs "$start_at"
+              node scripts/ci/tool/wait_until.mjs "$start_at"
               case $? in
                 0) ;;
                 10)
@@ -54,7 +54,7 @@ jobs:
                 *) exit 1 ;;
               esac
             fi
-            node scripts/core/delete_account_ci.mjs "$target"
+            node scripts/ci/delete/delete_account_ci.mjs "$target"
             exit $?
           }
           . .github/scripts/logged.sh

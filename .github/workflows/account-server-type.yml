@@ -25,8 +25,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/server_type.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -36,7 +36,7 @@ jobs:
           [[ "$uid" =~ ^[0-9]+$ ]] || exit 1
           [[ "$states" =~ ^[0-9]+(,[0-9]+)*$ ]] || exit 1
           main() {
-            cd src && node scripts/ci/server_type.mjs "$uid" "$states"
+            cd src && node scripts/ci/account/server_type.mjs "$uid" "$states"
           }
           . .github/scripts/logged.sh
           start_logged main

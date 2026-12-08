@@ -31,6 +31,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
 
       - env:
@@ -49,7 +50,7 @@ jobs:
           main() {
             cd src
             base=$(git rev-list -1 --before="$STARTED" HEAD)
-            node scripts/core/setup_cancel.mjs "$base" --state="$STATE" ${ALLIANCE:+"--alliance=$ALLIANCE"}
+            node scripts/ci/setup/setup_cancel.mjs "$base" --state="$STATE" ${ALLIANCE:+"--alliance=$ALLIANCE"}
             code=$?
             if [ -n "$VERCEL_DEPLOY_HOOK" ]; then
               curl -fsS -X POST "$VERCEL_DEPLOY_HOOK"

@@ -31,6 +31,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
 
       - env:
@@ -54,7 +55,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/core/alliance_name.mjs "$id" "$name" ${creator:+"$creator"} ${abbr:+"--abbr=$abbr"}
+            node scripts/ci/alliance/alliance_name.mjs "$id" "$name" ${creator:+"$creator"} ${abbr:+"--abbr=$abbr"}
             code=$?
             git add web_local/savedata/alliances.json
             if ! git diff --cached --quiet -- web_local/savedata/alliances.json; then

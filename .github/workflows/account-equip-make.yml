@@ -35,9 +35,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/equip_make.mjs
-            /scripts/ci/officer_key.mjs
             /decompile/resources/WarZDoc/config/database.activity.xml
 
       - env:
@@ -54,18 +53,18 @@ jobs:
           main() {
             cd src
             if [ "$cancel" = "true" ]; then
-              node scripts/ci/equip_make.mjs "$name" 0 --cancel $flag
+              node scripts/ci/equip/equip_make.mjs "$name" 0 --cancel $flag
               return
             fi
             keys=0
             for part in ${parts//,/ }; do
               while true; do
                 rc=0
-                node scripts/ci/equip_make.mjs "$name" "$part" $flag || rc=$?
+                node scripts/ci/equip/equip_make.mjs "$name" "$part" $flag || rc=$?
                 if [ "$rc" = "5" ] && [ "$dry" != "true" ]; then
                   keys=$((keys + 1))
                   [ "$keys" -gt 3 ] && return 5
-                  node scripts/ci/officer_key.mjs "$name" 5000000 --no-gift || return $?
+                  node scripts/ci/officer/officer_key.mjs "$name" 5000000 --no-gift || return $?
                   continue
                 fi
                 [ "$rc" = "0" ] || return "$rc"

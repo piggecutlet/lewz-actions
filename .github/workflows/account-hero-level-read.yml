@@ -23,8 +23,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/hero_level_read.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -35,7 +35,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/hero_level_read.mjs "$names"
+            node scripts/ci/hero/hero_level_read.mjs "$names"
           }
           . .github/scripts/logged.sh
           start_logged main

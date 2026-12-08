@@ -28,6 +28,7 @@ jobs:
           sparse-checkout: |
             api
             scripts/core
+            scripts/ci
             web_local/savedata
 
       - env:
@@ -40,7 +41,7 @@ jobs:
           grow=$(jq -r '.inputs.grow_army // ""' "$GITHUB_EVENT_PATH")
           main() {
             cd src
-            node scripts/core/deleted_shield.mjs --ci ${grow:+"--grow-army=$grow"} --state="$STATE"
+            node scripts/ci/delete/deleted_shield.mjs --ci ${grow:+"--grow-army=$grow"} --state="$STATE"
           }
           . .github/scripts/logged.sh
           start_logged main

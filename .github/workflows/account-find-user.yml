@@ -31,8 +31,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/find_user.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -42,7 +42,7 @@ jobs:
         run: |
           main() {
             cd src
-            node scripts/ci/find_user.mjs "$LOGIN" "$TARGET" "$SERVER"
+            node scripts/ci/account/find_user.mjs "$LOGIN" "$TARGET" "$SERVER"
           }
           . .github/scripts/logged.sh
           start_logged main

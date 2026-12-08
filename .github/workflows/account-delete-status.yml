@@ -22,6 +22,7 @@ jobs:
           sparse-checkout: |
             api
             scripts/core
+            scripts/ci
             web_local/savedata
 
       - env:
@@ -33,7 +34,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/core/delete_state.mjs "$names"
+            node scripts/ci/delete/delete_state.mjs "$names"
           }
           . .github/scripts/logged.sh
           start_logged main

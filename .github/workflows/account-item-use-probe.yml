@@ -41,7 +41,7 @@ jobs:
           [[ "$item" =~ ^[0-9]+$ ]] || exit 1
           main() {
             cd src
-            node scripts/ci/item_use_probe.mjs "$name" "$item"
+            node scripts/ci/item/item_use_probe.mjs "$name" "$item"
           }
           . .github/scripts/logged.sh
           start_logged main

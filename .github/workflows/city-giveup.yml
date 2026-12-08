@@ -24,9 +24,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/city_giveup.mjs
-            /scripts/ci/wait_until.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -41,7 +40,7 @@ jobs:
           main() {
             cd src
             if [ -n "$start_at" ]; then
-              node scripts/ci/wait_until.mjs "$start_at"
+              node scripts/ci/tool/wait_until.mjs "$start_at"
               case $? in
                 0) next="" ;;
                 10) next="$start_at" ;;
@@ -50,7 +49,7 @@ jobs:
               gh workflow run city-giveup.yml -R "$GITHUB_REPOSITORY" -f name="$name" -f start_at="$next" && echo "次の city-giveup.yml を起動した（start_at ${next:-なし}）"
               exit $?
             fi
-            node scripts/ci/city_giveup.mjs "$name"
+            node scripts/ci/city/city_giveup.mjs "$name"
             code=$?
             case $code in
               20) next=$(date -d '+24 hours 5 minutes' +%Y-%m-%dT%H:%M:%S%:z) ;;

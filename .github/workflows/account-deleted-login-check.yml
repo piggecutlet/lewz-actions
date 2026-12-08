@@ -37,7 +37,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/deleted_login_check.mjs --ci --state="$STATE"
+            node scripts/ci/delete/deleted_login_check.mjs --ci --state="$STATE"
           }
           . .github/scripts/logged.sh
           start_logged main

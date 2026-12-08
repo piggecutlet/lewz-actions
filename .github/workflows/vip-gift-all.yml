@@ -45,10 +45,10 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.activity.xml
-            /scripts/ci/leave_alliance.mjs
 
       - env:
           GH_TOKEN: ${{ github.token }}
@@ -82,7 +82,7 @@ jobs:
               exit 1
             fi
             cd src
-            node scripts/core/vip_gift_all.mjs "${opts[@]}"
+            node scripts/ci/vip/vip_gift_all.mjs "${opts[@]}"
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の vip-gift-all で accounts.json を更新する'))"
             if [ "$code" = 0 ] && [ "$leftover" = "true" ]; then

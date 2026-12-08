@@ -25,9 +25,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/mail_delete_first.mjs
-            /scripts/ci/mail_bind_mailboxes.json
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -35,7 +34,7 @@ jobs:
         run: |
           main() {
             cd src
-            node scripts/ci/mail_delete_first.mjs --uid="$UID"
+            node scripts/ci/mail/mail_delete_first.mjs --uid="$UID"
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の メール連携済みの 1 回目の削除申請で accounts.json を更新する'))"
             exit $code

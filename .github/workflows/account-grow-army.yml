@@ -19,7 +19,6 @@ on:
           - DF
           - core
       target:
-        description: DF の移転先と偵察先 x,y（空なら scripts/ci/ci_defaults.mjs の DF_TARGET、なしなら後回し）
         required: false
         default: ""
       rose:
@@ -55,11 +54,9 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/grow_army.mjs
-            /scripts/ci/ci_defaults.mjs
-            /scripts/ci/scout.mjs
-            /scripts/ci/farm_finish.mjs
+            /scripts/core/_ci_defaults.mjs
             /decompile/resources/obb/assets/WorldMap.tmx
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.activity.xml
@@ -79,7 +76,7 @@ jobs:
             "" | *[!0-9,]*) exit 1 ;;
           esac
           mode=$(jq -r .inputs.mode "$GITHUB_EVENT_PATH")
-          [ "$mode" = 既定 ] && mode=$(cd src && node --input-type=module -e 'import { GROW_ARMY } from "./scripts/ci/ci_defaults.mjs"; console.log(GROW_ARMY);')
+          [ "$mode" = 既定 ] && mode=$(cd src && node --input-type=module -e 'import { GROW_ARMY } from "./scripts/core/_ci_defaults.mjs"; console.log(GROW_ARMY);')
           case "$mode" in
             4種) flag="" ;;
             Lv.1) flag="--lv1" ;;
@@ -108,7 +105,7 @@ jobs:
               echo "account-grow-gift-soldier.yml が終わるまで待つ"
               sleep 60
             done
-            node scripts/ci/grow_army.mjs "$names" $flag --leave --parallel=60 ${rose:+"--rose=$rose"} $DELETE_ACCOUNT $DOUBLE_ADVANCED --state="$STATE"
+            node scripts/ci/grow-army/grow_army.mjs "$names" $flag --leave --parallel=60 ${rose:+"--rose=$rose"} $DELETE_ACCOUNT $DOUBLE_ADVANCED --state="$STATE"
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の grow-army で accounts.json を更新する'))"
             exit $code

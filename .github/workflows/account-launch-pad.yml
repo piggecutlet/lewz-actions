@@ -34,6 +34,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
             /decompile/resources/obb/assets/WorldMap.tmx
 
@@ -52,13 +53,13 @@ jobs:
             cd src
             code=0
             if [ "$TELEPORT" = "true" ]; then
-              node scripts/core/teleport_near.mjs "$target" "$names" --diamond || code=1
+              node scripts/ci/move/teleport_near.mjs "$target" "$names" --diamond || code=1
             fi
             if [ $code -eq 0 ]; then
-              node scripts/core/attack.mjs "$names" --target="$target" || code=1
+              node scripts/ci/attack/attack.mjs "$names" --target="$target" || code=1
             fi
             if [ $code -eq 0 ] && [ "$GO" = "true" ]; then
-              node scripts/core/attack.mjs "$names" --target="$target" --go || code=1
+              node scripts/ci/attack/attack.mjs "$names" --target="$target" --go || code=1
             fi
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の launch-pad で accounts.json を更新する'))"
             exit $code

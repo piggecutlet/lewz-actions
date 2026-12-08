@@ -26,6 +26,7 @@ jobs:
           sparse-checkout: |
             api
             scripts/core
+            scripts/ci
             web_local/savedata
 
       - env:
@@ -40,7 +41,7 @@ jobs:
           [ "$DELETE" = "true" ] && flag="--delete"
           main() {
             cd src
-            node scripts/core/resource_help_mail_test.mjs "$name" $flag
+            node scripts/ci/resource/resource_help_mail_test.mjs "$name" $flag
           }
           . .github/scripts/logged.sh
           start_logged main

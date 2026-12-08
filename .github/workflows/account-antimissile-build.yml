@@ -23,8 +23,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/antimissile_build.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -34,7 +34,7 @@ jobs:
             "" | *[!0-9]*) exit 1 ;;
           esac
           main() {
-            cd src && node scripts/ci/antimissile_build.mjs "$names"
+            cd src && node scripts/ci/attack/antimissile_build.mjs "$names"
           }
           . .github/scripts/logged.sh
           start_logged main

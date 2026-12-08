@@ -32,10 +32,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/hero_kill.mjs
-            /scripts/ci/hero_level_read.mjs
-            /scripts/ci/wait_until.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -55,7 +53,7 @@ jobs:
             cd src
             tries=1
             if [ -n "$start_at" ]; then
-              node scripts/ci/wait_until.mjs "$start_at"
+              node scripts/ci/tool/wait_until.mjs "$start_at"
               case $? in
                 0) tries=13 ;;
                 10)
@@ -67,12 +65,12 @@ jobs:
             fi
             code=1
             for i in $(seq 1 $tries); do
-              node scripts/ci/hero_kill.mjs "$name" "$target" "$hero"
+              node scripts/ci/hero/hero_kill.mjs "$name" "$target" "$hero"
               code=$?
               [ $code -eq 0 ] && break
               [ $i -lt $tries ] && sleep 300
             done
-            node scripts/ci/hero_level_read.mjs "$target"
+            node scripts/ci/hero/hero_level_read.mjs "$target"
             exit $code
           }
           . .github/scripts/logged.sh

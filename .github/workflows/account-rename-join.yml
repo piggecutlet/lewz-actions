@@ -31,6 +31,7 @@ jobs:
           sparse-checkout: |
             api
             scripts/core
+            scripts/ci
             web_local/savedata
 
       - env:
@@ -48,7 +49,7 @@ jobs:
           [ -n "$nicks" ] || exit 1
           main() {
             cd src
-            node scripts/core/rename_join.mjs "$uid" "$alliance" "$nicks"
+            node scripts/ci/account/rename_join.mjs "$uid" "$alliance" "$nicks"
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI で改名と同盟への加入を見張り、accounts.json を更新する'))"
             exit $code

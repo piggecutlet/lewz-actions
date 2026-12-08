@@ -49,10 +49,9 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /scripts/skip/
+            /scripts/ci/
+            /scripts/ci/skip/
             /web_local/savedata/
-            /scripts/ci/officer_gift.mjs
-            /scripts/ci/officer_key.mjs
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.activity.xml
             /decompile/resources/obb/assets/WorldMap.tmx
@@ -82,7 +81,7 @@ jobs:
           esac
           main() {
             cd src
-            node --max-old-space-size=8192 scripts/ci/officer_gift.mjs --arm="$ARM" ${to:+"--to=$to"} ${accept:+"--accept=$accept"} ${approver:+"--approver=$approver"} --amount="$AMOUNT" --diamonds="$DIAMONDS" --state="$STATE" $DRY_RUN
+            node --max-old-space-size=8192 scripts/ci/officer/officer_gift.mjs --arm="$ARM" ${to:+"--to=$to"} ${accept:+"--accept=$accept"} ${approver:+"--approver=$approver"} --amount="$AMOUNT" --diamonds="$DIAMONDS" --state="$STATE" $DRY_RUN
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の officer-gift で accounts.json を更新する'))"
             exit $code

@@ -29,8 +29,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/world_alliance_check.mjs
             /scripts/scratch/world_owners_*.json
             /scripts/scratch/world_alliance_check_*.json
 
@@ -44,7 +44,7 @@ jobs:
             *[!0-9]*) exit 1 ;;
           esac
           main() {
-            cd src && node scripts/ci/world_alliance_check.mjs --login=$login --state=$state --limit=$limit
+            cd src && node scripts/ci/world/world_alliance_check.mjs --login=$login --state=$state --limit=$limit
           }
           . .github/scripts/logged.sh
           start_logged main

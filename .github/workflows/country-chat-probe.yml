@@ -28,7 +28,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/core/_miniws.mjs
-            /scripts/ci/country_chat_probe.mjs
+            /scripts/ci/chat/country_chat_probe.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -38,7 +38,7 @@ jobs:
           case "$uid" in "" | *[!0-9A-Za-z,]*) exit 1 ;; esac
           case "$state" in "" | *[!0-9]*) exit 1 ;; esac
           main() {
-            cd src && node scripts/ci/country_chat_probe.mjs "$state" "$uid"
+            cd src && node scripts/ci/chat/country_chat_probe.mjs "$state" "$uid"
           }
           . .github/scripts/logged.sh
           start_logged main

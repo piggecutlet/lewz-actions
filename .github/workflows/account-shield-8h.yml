@@ -22,6 +22,7 @@ jobs:
           sparse-checkout: |
             api
             scripts/core
+            scripts/ci
             web_local/savedata
 
       - env:
@@ -33,7 +34,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/core/shield_8h.mjs "$names"
+            node scripts/ci/vip/shield_8h.mjs "$names"
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI で 8 時間シールドを張り、accounts.json を更新する'))"
             exit $code

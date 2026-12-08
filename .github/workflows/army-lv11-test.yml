@@ -36,7 +36,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/army_lv11_test.mjs "$uid" "$arm"
+            node scripts/ci/grow-army/army_lv11_test.mjs "$uid" "$arm"
           }
           . .github/scripts/logged.sh
           start_logged main

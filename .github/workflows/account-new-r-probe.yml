@@ -19,6 +19,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
 
       - env:
@@ -27,7 +28,7 @@ jobs:
         run: |
           main() {
             cd src
-            node scripts/core/new_account.mjs --repeat=5 --state=775
+            node scripts/ci/setup/new_account.mjs --repeat=5 --state=775
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI で新規 5 件を作り、accounts.json を更新する'))"
             exit $code

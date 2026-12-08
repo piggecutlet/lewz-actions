@@ -27,7 +27,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /scripts/ci/wait_until.mjs
+            /scripts/ci/
             /web_local/savedata/
 
       - env:
@@ -39,7 +39,7 @@ jobs:
           main() {
             cd src
             if [ -n "$start_at" ]; then
-              node scripts/ci/wait_until.mjs "$start_at"
+              node scripts/ci/tool/wait_until.mjs "$start_at"
               case $? in
                 0) ;;
                 10)
@@ -49,7 +49,7 @@ jobs:
                 *) exit 1 ;;
               esac
             fi
-            node --max-old-space-size=8192 scripts/core/gold_box.mjs manual deleted
+            node --max-old-space-size=8192 scripts/ci/gold-box/gold_box.mjs manual deleted
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の gold-box-daily で accounts.json を更新する'))"
             if [ "$(TZ=Asia/Tokyo date +%H)" -lt 4 ]; then

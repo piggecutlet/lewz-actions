@@ -46,6 +46,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.system.xml
@@ -74,7 +75,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/core/vip_alliance_gift.mjs $COUNT $DRY_RUN --ci --state="$STATE" ${APPROVER:+"--approver=$APPROVER"} ${CAPTAIN:+"--captain=$CAPTAIN"} ${ALLIANCE:+"--alliance=$ALLIANCE"}
+            node scripts/ci/vip/vip_alliance_gift.mjs $COUNT $DRY_RUN --ci --state="$STATE" ${APPROVER:+"--approver=$APPROVER"} ${CAPTAIN:+"--captain=$CAPTAIN"} ${ALLIANCE:+"--alliance=$ALLIANCE"}
           }
           . .github/scripts/logged.sh
           start_logged main

@@ -30,8 +30,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/swap_seat.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -47,7 +47,7 @@ jobs:
           main() {
             cd src
             for pair in ${pairs//,/ }; do
-              node scripts/ci/swap_seat.mjs "${pair%%:*}" "${pair##*:}" "$team" || exit 1
+              node scripts/ci/team/swap_seat.mjs "${pair%%:*}" "${pair##*:}" "$team" || exit 1
             done
           }
           . .github/scripts/logged.sh

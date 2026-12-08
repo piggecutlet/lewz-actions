@@ -29,6 +29,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
 
       - env:
@@ -40,7 +41,7 @@ jobs:
           main() {
             cd src
             for uid in ${NAME//,/ }; do
-              node scripts/core/chat_send.mjs "$TO" "$uid" "$MSG"
+              node scripts/ci/chat/chat_send.mjs "$TO" "$uid" "$MSG"
             done
           }
           . .github/scripts/logged.sh

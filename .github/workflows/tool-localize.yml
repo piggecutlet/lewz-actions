@@ -22,7 +22,7 @@ jobs:
           source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /scripts/core/fetch_localize.mjs
+            /scripts/ci/version/fetch_localize.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -33,7 +33,7 @@ jobs:
           done
           main() {
             cd src
-            node scripts/core/fetch_localize.mjs $languages || exit 1
+            node scripts/ci/version/fetch_localize.mjs $languages || exit 1
             for l in $languages; do
               git add --sparse "decompile/resources/$l/${l}_ilocalize_base.json"
             done

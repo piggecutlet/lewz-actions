@@ -30,7 +30,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /scripts/skip/
+            /scripts/ci/
+            /scripts/ci/skip/
             /web_local/savedata/
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.activity.xml
@@ -49,7 +50,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/core/vip_boost.mjs "$names" --zombie-only --goal="$goal"
+            node scripts/ci/vip/vip_boost.mjs "$names" --zombie-only --goal="$goal"
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の vip-zombie で accounts.json を更新する'))"
             exit $code

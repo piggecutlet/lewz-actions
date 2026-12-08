@@ -2,7 +2,6 @@ on:
   workflow_dispatch:
     inputs:
       value:
-        description: scripts/ci/ci_defaults.mjs の GROW_ARMY に書く値
         type: choice
         default: なし
         options:
@@ -39,7 +38,7 @@ jobs:
           source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /scripts/ci/ci_defaults.mjs
+            /scripts/core/_ci_defaults.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -52,9 +51,9 @@ jobs:
             sleep $((delay * 60))
             cd src
             git pull --rebase
-            sed -i "s/^export const GROW_ARMY = .*/export const GROW_ARMY = \"$value\";/" scripts/ci/ci_defaults.mjs
-            grep -n '^export const GROW_ARMY' scripts/ci/ci_defaults.mjs
-            git add --sparse scripts/ci/ci_defaults.mjs
+            sed -i "s/^export const GROW_ARMY = .*/export const GROW_ARMY = \"$value\";/" scripts/core/_ci_defaults.mjs
+            grep -n '^export const GROW_ARMY' scripts/core/_ci_defaults.mjs
+            git add --sparse scripts/core/_ci_defaults.mjs
             if ! git diff --cached --quiet; then
               git commit -m "chore: CI で grow-army の既定を $value にする"
               for i in 1 2 3 4 5; do

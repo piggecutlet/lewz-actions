@@ -55,10 +55,9 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/grow_gift_soldier.mjs
-            /scripts/ci/ci_defaults.mjs
-            /scripts/ci/leave_alliance.mjs
+            /scripts/core/_ci_defaults.mjs
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.activity.xml
 
@@ -86,7 +85,7 @@ jobs:
               echo "account-grow-army.yml が終わるまで待つ"
               sleep 60
             done
-            node --max-old-space-size=8192 scripts/ci/grow_gift_soldier.mjs --arm="$ARM" ${COUNT:+"--count=$COUNT"} ${AMOUNT:+"--amount=$AMOUNT"} --state="$STATE" $NO_ALLIANCE $OLD $DRY_RUN
+            node --max-old-space-size=8192 scripts/ci/gift-soldier/grow_gift_soldier.mjs --arm="$ARM" ${COUNT:+"--count=$COUNT"} ${AMOUNT:+"--amount=$AMOUNT"} --state="$STATE" $NO_ALLIANCE $OLD $DRY_RUN
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の grow-gift-soldier で accounts.json を更新する'))"
             if [ "$code" = 3 ]; then

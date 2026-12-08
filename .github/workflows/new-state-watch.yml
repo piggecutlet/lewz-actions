@@ -31,8 +31,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/new_state_watch.mjs
 
       - env:
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
@@ -48,7 +48,7 @@ jobs:
           main() {
             [ "$DRY_RUN" = true ] || gh workflow run tool-rerun-next.yml -R "$GITHUB_REPOSITORY" -f run="$GITHUB_RUN_ID" -f workflow=new-state-watch.yml
             cd src
-            node scripts/ci/new_state_watch.mjs --state="$STATE" $opts
+            node scripts/ci/server/new_state_watch.mjs --state="$STATE" $opts
           }
           . .github/scripts/logged.sh
           start_logged main

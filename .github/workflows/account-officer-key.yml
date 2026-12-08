@@ -31,8 +31,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/officer_key.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -46,7 +46,7 @@ jobs:
           [ "$no_gift" = "true" ] && flag="$flag --no-gift"
           main() {
             cd src
-            node scripts/ci/officer_key.mjs "$name" "$diamonds" $flag
+            node scripts/ci/officer/officer_key.mjs "$name" "$diamonds" $flag
           }
           . .github/scripts/logged.sh
           start_logged main

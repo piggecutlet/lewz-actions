@@ -22,6 +22,7 @@ jobs:
           sparse-checkout: |
             api
             scripts/core
+            scripts/ci
             web_local/savedata
 
       - env:
@@ -33,7 +34,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/core/gold_box_info.mjs "$name"
+            node scripts/ci/gold-box/gold_box_info.mjs "$name"
           }
           . .github/scripts/logged.sh
           start_logged main

@@ -34,7 +34,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/lang_login_diff_test.mjs "$a"
+            node scripts/ci/dm/lang_login_diff_test.mjs "$a"
           }
           . .github/scripts/logged.sh
           start_logged main

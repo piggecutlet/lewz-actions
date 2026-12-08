@@ -34,8 +34,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/exchange_gold_test.mjs
             /decompile/resources/ja/ja_ilocalize_base.json
 
       - env:
@@ -56,7 +56,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/exchange_gold_test.mjs "$uid" ${product:+"--product=$product"} ${cost:+"--cost=$cost"} $DRY_RUN
+            node scripts/ci/account/exchange_gold_test.mjs "$uid" ${product:+"--product=$product"} ${cost:+"--cost=$cost"} $DRY_RUN
           }
           . .github/scripts/logged.sh
           start_logged main

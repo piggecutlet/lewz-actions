@@ -5,7 +5,6 @@ on:
         description: gameUid（カンマ区切り）
         required: true
       target:
-        description: DF の移転先と偵察先 x,y（空なら scripts/ci/ci_defaults.mjs の DF_TARGET）
         required: false
         default: ""
 
@@ -27,10 +26,9 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/farm_finish.mjs
-            /scripts/ci/ci_defaults.mjs
-            /scripts/ci/scout.mjs
+            /scripts/core/_ci_defaults.mjs
             /decompile/resources/obb/assets/WorldMap.tmx
 
       - env:
@@ -44,7 +42,7 @@ jobs:
           [[ -z "$target" || "$target" =~ ^[0-9]+,[0-9]+$ ]] || exit 1
           main() {
             cd src
-            node scripts/ci/farm_finish.mjs "$names" $target
+            node scripts/ci/grow-army/farm_finish.mjs "$names" $target
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の DF の仕上げで accounts.json を更新する'))"
             exit $code

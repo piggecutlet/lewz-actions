@@ -27,9 +27,9 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/collect_state_players.mjs
-            /scripts/skip/collect-state-players.txt
+            /scripts/ci/skip/collect-state-players.txt
             /scripts/scratch/alliance_rank_all.json
             /scripts/scratch/state_players/
 
@@ -47,7 +47,7 @@ jobs:
             "" | *[!0-9,]*) exit 1 ;;
           esac
           main() {
-            cd src && node scripts/ci/collect_state_players.mjs "$LOGIN" "$STATES"
+            cd src && node scripts/ci/world/collect_state_players.mjs "$LOGIN" "$STATES"
           }
           . .github/scripts/logged.sh
           start_logged main

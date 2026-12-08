@@ -27,6 +27,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
 
       - env:
@@ -42,7 +43,7 @@ jobs:
             opt="--list"
           fi
           main() {
-            cd src && node scripts/core/team_scout.mjs "$name" $opt
+            cd src && node scripts/ci/team/team_scout.mjs "$name" $opt
           }
           . .github/scripts/logged.sh
           start_logged main

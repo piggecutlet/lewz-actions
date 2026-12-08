@@ -20,7 +20,7 @@ jobs:
           source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /scripts/ci/subdomain_list.mjs
+            /scripts/ci/server/subdomain_list.mjs
             /scripts/scratch/subdomain_list.json
 
       - env:
@@ -28,7 +28,7 @@ jobs:
         run: |
           main() {
             cd src
-            node scripts/ci/subdomain_list.mjs
+            node scripts/ci/server/subdomain_list.mjs
             git add scripts/scratch/subdomain_list.json
             git diff --cached --quiet || git commit -m "chore: CI の subdomain-list でサブドメイン一覧を更新する"
             for i in 1 2 3; do

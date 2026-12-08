@@ -30,9 +30,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/mail_confirm.mjs
-            /scripts/ci/mail_bind_mailboxes.json
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -45,7 +44,7 @@ jobs:
             if [ "$ALL" = "true" ]; then
               opt="--all"
             fi
-            node scripts/ci/mail_confirm.mjs --uid="$UID" $opt
+            node scripts/ci/mail/mail_confirm.mjs --uid="$UID" $opt
           }
           . .github/scripts/logged.sh
           start_logged main

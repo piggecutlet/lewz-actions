@@ -29,8 +29,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/apply_review.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -49,7 +49,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/apply_review.mjs "$id" ${accept:+"--accept=$accept"} ${refuse:+"--refuse=$refuse"}
+            node scripts/ci/alliance/apply_review.mjs "$id" ${accept:+"--accept=$accept"} ${refuse:+"--refuse=$refuse"}
           }
           . .github/scripts/logged.sh
           start_logged main

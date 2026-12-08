@@ -28,9 +28,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/hero_level_read.mjs
-            /scripts/ci/hero_exp_use.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -42,11 +41,11 @@ jobs:
           [[ "$steps" =~ ^[A-Za-z0-9@]+(,[A-Za-z0-9@]+)*$ ]] || exit 1
           main() {
             cd src
-            node scripts/ci/hero_level_read.mjs "$name"
+            node scripts/ci/hero/hero_level_read.mjs "$name"
             if [ "$MAIL" = "true" ]; then
-              node scripts/core/mail_reward.mjs "$name"
+              node scripts/ci/mail/mail_reward.mjs "$name"
             fi
-            node scripts/ci/hero_exp_use.mjs "$name" "$steps"
+            node scripts/ci/hero/hero_exp_use.mjs "$name" "$steps"
           }
           . .github/scripts/logged.sh
           start_logged main

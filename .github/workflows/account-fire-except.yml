@@ -37,8 +37,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/fire_except.mjs
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.system.xml
 
@@ -59,7 +59,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/fire_except.mjs "$names" ${KEEP:+"--keep=$KEEP"} --state="$STATE" $BY_TYPE $DRY_RUN
+            node scripts/ci/grow-army/fire_except.mjs "$names" ${KEEP:+"--keep=$KEEP"} --state="$STATE" $BY_TYPE $DRY_RUN
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の fire-except で accounts.json を更新する'))"
             exit $code

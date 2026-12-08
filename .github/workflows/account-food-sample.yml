@@ -31,8 +31,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/food_sample.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -46,7 +46,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/food_sample.mjs "$login" --count="$count" --interval="$interval" --pray="$pray"
+            node scripts/ci/account/food_sample.mjs "$login" --count="$count" --interval="$interval" --pray="$pray"
           }
           . .github/scripts/logged.sh
           start_logged main

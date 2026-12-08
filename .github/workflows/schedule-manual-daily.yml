@@ -24,9 +24,9 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/skip/schedule-manual-daily.txt
-            /scripts/ci/bulk_reward.mjs
+            /scripts/ci/skip/schedule-manual-daily.txt
 
       - timeout-minutes: 55
         env:
@@ -42,28 +42,28 @@ jobs:
             cd src
             hour=$(TZ=JST-9 date +%H)
             if [ "$hour" -lt 12 ]; then slot=09; else slot=21; fi
-            if grep -qxF -e "$slot" -e "$(TZ=JST-9 date +%F) $slot" scripts/skip/schedule-manual-daily.txt; then
-              if [ "$slot" = 21 ]; then node scripts/core/start_setup.mjs --state="$STATE" || true; fi
+            if grep -qxF -e "$slot" -e "$(TZ=JST-9 date +%F) $slot" scripts/ci/skip/schedule-manual-daily.txt; then
+              if [ "$slot" = 21 ]; then node scripts/ci/setup/start_setup.mjs --state="$STATE" || true; fi
               return 0
             fi
             names=$(node -e "import('./scripts/core/_state.mjs').then(({stateOf})=>{console.log(stateOf(process.argv[1]).manual.join(','))})" "$STATE")
-            node scripts/core/use_skill.mjs "$names" 240038 690006
+            node scripts/ci/officer/use_skill.mjs "$names" 240038 690006
             if [ "$(date -u +%H)" -lt 6 ]; then
-              node scripts/core/use_skill.mjs "$names"
-              node scripts/core/use_skill.mjs "$names" 240046 690013
+              node scripts/ci/officer/use_skill.mjs "$names"
+              node scripts/ci/officer/use_skill.mjs "$names" 240046 690013
             fi
-            node scripts/core/city_def.mjs "$names"
-            node scripts/core/mail_reward.mjs "$names" || true
-            if [ "$slot" = 09 ]; then node scripts/core/strategy_free.mjs "$names" || true; fi
-            if [ "$slot" = 09 ]; then node scripts/core/vip_store.mjs "$names" --officer-exp || true; fi
+            node scripts/ci/city/city_def.mjs "$names"
+            node scripts/ci/mail/mail_reward.mjs "$names" || true
+            if [ "$slot" = 09 ]; then node scripts/ci/giant-weapon/strategy_free.mjs "$names" || true; fi
+            if [ "$slot" = 09 ]; then node scripts/ci/vip/vip_store.mjs "$names" --officer-exp || true; fi
             if [ "$slot" = 09 ]; then
               for n in ${names//,/ }; do
-                node scripts/core/weapon_troop_up.mjs "$n" --weapon=130202 --troop=4 --weapon-gold-limit=1000000 --troop-gold-limit=50000 || true
-                node scripts/ci/bulk_reward.mjs "$n" || true
+                node scripts/ci/giant-weapon/weapon_troop_up.mjs "$n" --weapon=130202 --troop=4 --weapon-gold-limit=1000000 --troop-gold-limit=50000 || true
+                node scripts/ci/gift/bulk_reward.mjs "$n" || true
               done
             fi
-            node scripts/core/resource_collect.mjs "$names" || true
-            if [ "$slot" = 21 ]; then node scripts/core/start_setup.mjs --state="$STATE" || true; fi
+            node scripts/ci/resource/resource_collect.mjs "$names" || true
+            if [ "$slot" = 21 ]; then node scripts/ci/setup/start_setup.mjs --state="$STATE" || true; fi
           }
           . .github/scripts/logged.sh
           start_logged main

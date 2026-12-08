@@ -29,6 +29,7 @@ jobs:
           sparse-checkout: |
             api
             scripts/core
+            scripts/ci
             web_local/savedata
 
       - env:
@@ -44,7 +45,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/core/team_probe.mjs "$mode" "$uids" "$a" "$b" "$c"
+            node scripts/ci/team/team_probe.mjs "$mode" "$uids" "$a" "$b" "$c"
           }
           . .github/scripts/logged.sh
           start_logged main

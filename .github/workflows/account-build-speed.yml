@@ -26,6 +26,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
 
       - env:
@@ -36,7 +37,7 @@ jobs:
           item=$(jq -r .inputs.item "$GITHUB_EVENT_PATH")
           [[ "$item" =~ ^[0-9]+$ ]] || exit 1
           main() {
-            cd src && node scripts/core/build_speed.mjs "$target" "$item"
+            cd src && node scripts/ci/city/build_speed.mjs "$target" "$item"
           }
           . .github/scripts/logged.sh
           start_logged main

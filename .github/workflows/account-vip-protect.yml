@@ -27,9 +27,9 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /scripts/skip/
+            /scripts/ci/
+            /scripts/ci/skip/
             /web_local/savedata/
-            /scripts/ci/vip_protect.mjs
 
       - timeout-minutes: 345
         env:
@@ -43,7 +43,7 @@ jobs:
           main() {
             gh workflow run tool-rerun-next.yml -R "$GITHUB_REPOSITORY" -f run="$GITHUB_RUN_ID" -f workflow=account-vip-protect.yml
             cd src
-            node scripts/ci/vip_protect.mjs --due --state="$STATE"
+            node scripts/ci/vip/vip_protect.mjs --due --state="$STATE"
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の vip-protect で accounts.json を更新する'))"
             exit $code

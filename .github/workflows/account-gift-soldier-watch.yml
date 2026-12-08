@@ -47,8 +47,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/watch_applicant.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -71,7 +71,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/watch_applicant.mjs --alliance="$alliance" --accept="$accept" --arm="$ARM" --amount="$AMOUNT" --state="$STATE" --ignore-shield="$IGNORE_SHIELD"
+            node scripts/ci/gift-soldier/watch_applicant.mjs --alliance="$alliance" --accept="$accept" --arm="$ARM" --amount="$AMOUNT" --state="$STATE" --ignore-shield="$IGNORE_SHIELD"
           }
           . .github/scripts/logged.sh
           start_logged main

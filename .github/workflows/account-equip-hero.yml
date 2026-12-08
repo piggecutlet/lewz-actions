@@ -35,8 +35,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/equip_hero.mjs
             /decompile/resources/WarZDoc/config/database.activity.xml
             /decompile/resources/WarZDoc/config/equip_info.xml
 
@@ -54,7 +54,7 @@ jobs:
           [ "$dry" = "true" ] && flag="--dry-run"
           main() {
             cd src
-            node scripts/ci/equip_hero.mjs "$name" --hero="$hero" --ids="$ids" $flag
+            node scripts/ci/equip/equip_hero.mjs "$name" --hero="$hero" --ids="$ids" $flag
           }
           . .github/scripts/logged.sh
           start_logged main

@@ -29,8 +29,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/random_move_stay.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -45,7 +45,7 @@ jobs:
             "" | *[!0-9,]*) exit 1 ;;
           esac
           main() {
-            cd src && git config user.name "piggecutlet" && git config user.email "234113501+piggecutlet@users.noreply.github.com" && node scripts/ci/random_move_stay.mjs "$names" --state="$STATE" --ci $BUY_ONLY
+            cd src && git config user.name "piggecutlet" && git config user.email "234113501+piggecutlet@users.noreply.github.com" && node scripts/ci/move/random_move_stay.mjs "$names" --state="$STATE" --ci $BUY_ONLY
           }
           . .github/scripts/logged.sh
           start_logged main

@@ -34,7 +34,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/army_gold_true_test.mjs "$uid"
+            node scripts/ci/grow-army/army_gold_true_test.mjs "$uid"
           }
           . .github/scripts/logged.sh
           start_logged main

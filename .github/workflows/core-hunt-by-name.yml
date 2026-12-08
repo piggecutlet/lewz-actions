@@ -96,17 +96,17 @@ jobs:
           main() {
             cd src
             if [ -n "$daily" ]; then
-              node scripts/ci/wait_until.mjs "$start"
+              node scripts/ci/tool/wait_until.mjs "$start"
               case $? in
                 0) ;;
                 10) exit 10 ;;
                 *) exit 1 ;;
               esac
             fi
-            node scripts/core/core_hunt.mjs "$name" $opts
+            node scripts/ci/core-hunt/core_hunt.mjs "$name" $opts
             rc=$?
             if [ -n "$daily" ] && [[ "$opts" == *--earth=* ]] && { [ $rc -eq 0 ] || [ $rc -eq 2 ]; }; then
-              node scripts/ci/wait_until.mjs "$end"
+              node scripts/ci/tool/wait_until.mjs "$end"
             fi
             return $rc
           }

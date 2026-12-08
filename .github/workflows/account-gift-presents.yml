@@ -30,8 +30,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/leave_alliance.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -48,19 +48,19 @@ jobs:
             alliance() { node -e "import('./scripts/core/_readme.mjs').then(({readAccounts})=>console.log((Object.values(readAccounts()).flat().find((a)=>a.gameUid==='$who')||{}).alliance||''))"; }
             leave() {
               for i in 1 2 3 4 5 6 7 8 9 10; do
-                node scripts/ci/leave_alliance.mjs "$who"
+                node scripts/ci/alliance/leave_alliance.mjs "$who"
                 [ "$(alliance)" = 未加入 ] && return 0
                 sleep 60
               done
               return 1
             }
             if [ "$STAY" = "true" ]; then
-              node scripts/core/gift_presents.mjs "$who" "$count"
+              node scripts/ci/gift/gift_presents.mjs "$who" "$count"
               code=$?
             else
               leave || { echo "抜けられない"; exit 1; }
-              node scripts/core/join_alliance.mjs "$who" || exit 1
-              node scripts/core/gift_presents.mjs "$who" "$count"
+              node scripts/ci/alliance/join_alliance.mjs "$who" || exit 1
+              node scripts/ci/gift/gift_presents.mjs "$who" "$count"
               code=$?
               leave || code=1
             fi

@@ -27,6 +27,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
 
       - env:
@@ -40,7 +41,7 @@ jobs:
             opt="--dry-run"
           fi
           main() {
-            cd src && node scripts/core/giant_weapon.mjs "$names" $opt
+            cd src && node scripts/ci/giant-weapon/giant_weapon.mjs "$names" $opt
           }
           . .github/scripts/logged.sh
           start_logged main

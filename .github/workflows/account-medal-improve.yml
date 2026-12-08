@@ -46,8 +46,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/medal_improve.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -118,7 +118,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/medal_improve.mjs "$names" "$mode" "$dry_run" "$core_num" "$tran_level" "$type" "$template_id" "$lock" "$max_spend" "$min_gold_left" "$item_id" "$item_num" "$sample_n"
+            node scripts/ci/medal/medal_improve.mjs "$names" "$mode" "$dry_run" "$core_num" "$tran_level" "$type" "$template_id" "$lock" "$max_spend" "$min_gold_left" "$item_id" "$item_num" "$sample_n"
           }
           . .github/scripts/logged.sh
           start_logged main

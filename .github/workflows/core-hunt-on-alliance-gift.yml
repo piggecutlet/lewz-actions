@@ -28,6 +28,7 @@ jobs:
           sparse-checkout: |
             api
             scripts/core
+            scripts/ci
             web_local/savedata
 
       - env:
@@ -39,7 +40,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/core/core_hunt_gift.mjs ${GIFT_ONLY:+"--gift-only=$GIFT_ONLY"}
+            node scripts/ci/core-hunt/core_hunt_gift.mjs ${GIFT_ONLY:+"--gift-only=$GIFT_ONLY"}
           }
           . .github/scripts/logged.sh
           start_logged main
@@ -59,7 +60,7 @@ jobs:
           [ -n "$LOG" ] && [ -f "$LOG" ] && [ -d src ] || exit 0
           (
             cd src
-            node scripts/core/core_hunt_gift.mjs --push
+            node scripts/ci/core-hunt/core_hunt_gift.mjs --push
           ) >> "$LOG" 2>&1 || true
 
       - if: always()

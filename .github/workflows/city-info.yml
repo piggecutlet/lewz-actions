@@ -31,6 +31,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
             /decompile/resources/WarZDoc/config/database.local.xml
             /decompile/resources/WarZDoc/config/text_ja.ini
@@ -54,7 +55,7 @@ jobs:
             mkdir -p decompile/app/assets/WarZResources/local
             cp decompile/resources/WarZDoc/config/database.local.xml decompile/resources/WarZDoc/config/text_ja.ini decompile/app/assets/WarZResources/local/
             code=0
-            node scripts/core/city_info.mjs $points $login --write --state="$STATE" || code=1
+            node scripts/ci/city/city_info.mjs $points $login --write --state="$STATE" || code=1
             git add web_local/savedata/cities.json
             if ! git diff --cached --quiet; then
               git commit -m "chore: CI で都市の表（cities.json）を更新する"

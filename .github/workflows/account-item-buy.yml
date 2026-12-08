@@ -47,7 +47,7 @@ jobs:
           [[ "$items" =~ ^[0-9]+:[0-9]+(,[0-9]+:[0-9]+)*$ ]] || exit 1
           main() {
             cd src
-            node scripts/ci/item_buy.mjs "$name" "$items" $([ "$dry_run" = "true" ] && echo --dry-run)
+            node scripts/ci/item/item_buy.mjs "$name" "$items" $([ "$dry_run" = "true" ] && echo --dry-run)
           }
           . .github/scripts/logged.sh
           start_logged main

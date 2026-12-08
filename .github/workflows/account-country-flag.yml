@@ -43,7 +43,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/country_flag.mjs "$account" "$flag"
+            node scripts/ci/account/country_flag.mjs "$account" "$flag"
           }
           . .github/scripts/logged.sh
           start_logged main

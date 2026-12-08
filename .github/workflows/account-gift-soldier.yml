@@ -68,9 +68,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/gift_soldier.mjs
-            /scripts/ci/leave_alliance.mjs
             /decompile/resources/obb/assets/WorldMap.tmx
 
       - env:
@@ -106,7 +105,7 @@ jobs:
           esac
           main() {
             cd src
-            node --max-old-space-size=8192 scripts/ci/gift_soldier.mjs --arm="$ARM" ${alliance:+"--alliance=$alliance"} ${to:+"--to=$to"} ${accept:+"--accept=$accept"} ${refuse:+"--refuse=$refuse"} ${AMOUNT:+"--amount=$AMOUNT"} ${shield:+"--shield-before=$shield"} --state="$STATE" $DRY_RUN $NO_KICK $IGNORE_SHIELD
+            node --max-old-space-size=8192 scripts/ci/gift-soldier/gift_soldier.mjs --arm="$ARM" ${alliance:+"--alliance=$alliance"} ${to:+"--to=$to"} ${accept:+"--accept=$accept"} ${refuse:+"--refuse=$refuse"} ${AMOUNT:+"--amount=$AMOUNT"} ${shield:+"--shield-before=$shield"} --state="$STATE" $DRY_RUN $NO_KICK $IGNORE_SHIELD
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の gift-soldier で accounts.json を更新する'))"
             exit $code

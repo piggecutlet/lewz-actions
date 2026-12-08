@@ -30,6 +30,7 @@ jobs:
           sparse-checkout: |
             api
             scripts/core
+            scripts/ci
             web_local/savedata
 
       - env:
@@ -47,7 +48,7 @@ jobs:
           main() {
             cd src
             IFS=';' read -ra specs <<< "$DEALS"
-            node scripts/core/gift_deal.mjs "$FROM" "${specs[@]}" $DRY_RUN
+            node scripts/ci/gift/gift_deal.mjs "$FROM" "${specs[@]}" $DRY_RUN
           }
           . .github/scripts/logged.sh
           start_logged main

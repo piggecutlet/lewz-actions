@@ -56,7 +56,7 @@ jobs:
             api
             scripts/core
             scripts/ci
-            scripts/skip
+            scripts/ci/skip
             web_local/savedata
 
       - id: hunt
@@ -111,7 +111,7 @@ jobs:
             gh workflow run tool-rerun-next.yml -R "$GITHUB_REPOSITORY" -f run="$GITHUB_RUN_ID" -f workflow=core-hunt-vein.yml
             cd src
             if [ -n "$daily" ]; then
-              node scripts/ci/wait_until.mjs "$start"
+              node scripts/ci/tool/wait_until.mjs "$start"
               case $? in
                 0) ;;
                 10) exit 10 ;;
@@ -121,7 +121,7 @@ jobs:
             skip_on() {
               case "$(TZ=Asia/Tokyo date +%H%M)" in 09[0-2]?|21[0-2]?) return 0 ;; esac
               git fetch -q origin main
-              [ "$(git show origin/main:scripts/skip/core-hunt-vein.txt | tr -d '[:space:]')" = true ]
+              [ "$(git show origin/main:scripts/ci/skip/core-hunt-vein.txt | tr -d '[:space:]')" = true ]
             }
             stop_at=9999999999
             until_opt=""
@@ -133,12 +133,12 @@ jobs:
             rc=0
             while [ "$(date +%s)" -lt $stop_at ]; do
               if skip_on; then
-                echo "JST 9:00〜9:30・21:00〜21:30 か scripts/skip/core-hunt-vein.txt が true なのでログインしない"
+                echo "JST 9:00〜9:30・21:00〜21:30 か scripts/ci/skip/core-hunt-vein.txt が true なのでログインしない"
                 [ -z "$daily" ] && return 0
                 sleep 60
                 continue
               fi
-              node scripts/core/core_hunt.mjs "$name" $opts $until_opt &
+              node scripts/ci/core-hunt/core_hunt.mjs "$name" $opts $until_opt &
               pid=$!
               stopped=0
               t=0
@@ -148,7 +148,7 @@ jobs:
                 if [ $t -ge 60 ]; then
                   t=0
                   if skip_on; then
-                    echo "JST 9:00〜9:30・21:00〜21:30 か scripts/skip/core-hunt-vein.txt が true になったので止める"
+                    echo "JST 9:00〜9:30・21:00〜21:30 か scripts/ci/skip/core-hunt-vein.txt が true になったので止める"
                     kill $pid
                     stopped=1
                     break
@@ -164,7 +164,7 @@ jobs:
               break
             done
             if [ -n "$daily" ] && [[ "$opts" == *--earth=* ]] && { [ $rc -eq 0 ] || [ $rc -eq 2 ]; }; then
-              node scripts/ci/wait_until.mjs "$end"
+              node scripts/ci/tool/wait_until.mjs "$end"
             fi
             return $rc
           }

@@ -35,8 +35,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/world_owners_probe.mjs
             /scripts/scratch/world_owners_*.json
 
       - env:
@@ -64,7 +64,7 @@ jobs:
             flags="$flags --from=$from"
           fi
           main() {
-            cd src && node scripts/ci/world_owners_probe.mjs $flags
+            cd src && node scripts/ci/world/world_owners_probe.mjs $flags
           }
           . .github/scripts/logged.sh
           start_logged main

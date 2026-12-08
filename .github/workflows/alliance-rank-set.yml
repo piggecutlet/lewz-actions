@@ -27,7 +27,7 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /scripts/ci/member_rank_set.mjs
+            /scripts/ci/
             /web_local/savedata/
 
       - env:
@@ -44,7 +44,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/member_rank_set.mjs "$names" "$rank"
+            node scripts/ci/alliance/member_rank_set.mjs "$names" "$rank"
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI で同盟の階級を変え、accounts.json を更新する'))"
             exit $code

@@ -28,8 +28,8 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
+            /scripts/ci/
             /web_local/savedata/
-            /scripts/ci/page_jump_probe.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
@@ -41,7 +41,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/page_jump_probe.mjs "$LOGIN" "$SERVER"
+            node scripts/ci/world/page_jump_probe.mjs "$LOGIN" "$SERVER"
           }
           . .github/scripts/logged.sh
           start_logged main

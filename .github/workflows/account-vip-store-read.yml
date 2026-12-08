@@ -26,9 +26,9 @@ jobs:
           sparse-checkout: |
             /api/
             /scripts/core/
-            /scripts/skip/
+            /scripts/ci/
+            /scripts/ci/skip/
             /web_local/savedata/
-            /scripts/ci/vip_store_read.mjs
             /scripts/scratch/a.json
             /scripts/scratch/b.json
             /decompile/resources/ja/ja_ilocalize_base.json
@@ -41,7 +41,7 @@ jobs:
         run: |
           main() {
             cd src
-            node scripts/ci/vip_store_read.mjs "$FILE"
+            node scripts/ci/vip/vip_store_read.mjs "$FILE"
           }
           . .github/scripts/logged.sh
           start_logged main
