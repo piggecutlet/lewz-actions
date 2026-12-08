@@ -27,7 +27,7 @@ jobs:
             /scripts/core/
             /scripts/vercel/
             /scripts/ci/
-            /scripts/scratch/offline_blank_no_alliance.json
+            /scripts/scratch/*.json
             /web_local/savedata/
 
       - env:
@@ -36,7 +36,8 @@ jobs:
           login=$(jq -r .inputs.login "$GITHUB_EVENT_PATH")
           state=$(jq -r '.inputs.state // ""' "$GITHUB_EVENT_PATH")
           case "$login" in
-            scripts/scratch/offline_blank_no_alliance.json) ;;
+            scripts/scratch/*/* | *..*) exit 1 ;;
+            scripts/scratch/*.json) ;;
             "" | *[!0-9,]*) exit 1 ;;
           esac
           case "$state" in
