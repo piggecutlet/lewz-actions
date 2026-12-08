@@ -29,6 +29,7 @@ jobs:
           sparse-checkout: |
             /scripts/core/_miniws.mjs
             /scripts/ci/chat/country_chat_probe.mjs
+            /scripts/ci/chat/_country_room.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
