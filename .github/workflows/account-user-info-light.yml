@@ -32,6 +32,7 @@ jobs:
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
+          GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
         run: |
           login=$(jq -r .inputs.login "$GITHUB_EVENT_PATH")
           state=$(jq -r '.inputs.state // ""' "$GITHUB_EVENT_PATH")
