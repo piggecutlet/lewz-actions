@@ -47,7 +47,7 @@ jobs:
             /api/
             /scripts/core/
             /scripts/ci/
-            /web_local/savedata/
+            /web_local/data/
             /decompile/resources/WarZDoc/config/database.system.xml
             /web/scripts/
             /web/item-measured.json

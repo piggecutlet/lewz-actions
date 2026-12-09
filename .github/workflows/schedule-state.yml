@@ -24,7 +24,7 @@ jobs:
           sparse-checkout: |
             /scripts/core/
             /scripts/ci/
-            /web_local/savedata/
+            /web_local/data/
             /scripts/ci/skip/account-gift-soldier.txt
 
       - env:

@@ -28,7 +28,7 @@ jobs:
             /scripts/core/
             /scripts/ci/
             /scripts/ci/skip/
-            /web_local/savedata/
+            /web_local/data/
             /scripts/scratch/a.json
             /scripts/scratch/b.json
             /decompile/resources/ja/ja_ilocalize_base.json

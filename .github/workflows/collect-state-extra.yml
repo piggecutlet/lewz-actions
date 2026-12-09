@@ -30,7 +30,7 @@ jobs:
             /api/
             /scripts/core/
             /scripts/ci/
-            /web_local/savedata/
+            /web_local/data/
             /scripts/ci/skip/collect-state-players.txt
             /scripts/scratch/state_players/
 

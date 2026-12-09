@@ -32,7 +32,7 @@ jobs:
           sparse-checkout: |
             /scripts/core/
             /scripts/ci/
-            /web_local/savedata/
+            /web_local/data/
 
       - env:
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}

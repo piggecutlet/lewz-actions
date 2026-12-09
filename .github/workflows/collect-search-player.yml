@@ -28,7 +28,7 @@ jobs:
             /api/
             /scripts/core/
             /scripts/ci/
-            /web_local/savedata/
+            /web_local/data/
             /scripts/ci/skip/collect-search-player.txt
             /scripts/scratch/search_player_empire0/
 

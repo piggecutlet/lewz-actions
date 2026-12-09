@@ -28,7 +28,7 @@ jobs:
             /scripts/core/
             /scripts/vercel/
             /scripts/ci/
-            /web_local/savedata/
+            /web_local/data/
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.system.xml
 

@@ -35,7 +35,7 @@ jobs:
             /api/
             /scripts/core/
             /scripts/ci/
-            /web_local/savedata/
+            /web_local/data/
             /decompile/resources/ja/ja_ilocalize_base.json
 
       - env:

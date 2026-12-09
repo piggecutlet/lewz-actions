@@ -23,7 +23,7 @@ jobs:
             /api/
             /scripts/core/
             /scripts/ci/
-            /web_local/savedata/
+            /web_local/data/
             /scripts/scratch/alliance_rank_all.json
             /scripts/scratch/country_members_lowest_power.json
             /scripts/scratch/alliance_rank_members.json

@@ -27,7 +27,7 @@ jobs:
             scripts/core
             scripts/vercel
             scripts/ci
-            web_local/savedata
+            web_local/data
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}

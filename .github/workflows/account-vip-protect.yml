@@ -29,7 +29,7 @@ jobs:
             /scripts/core/
             /scripts/ci/
             /scripts/ci/skip/
-            /web_local/savedata/
+            /web_local/data/
 
       - timeout-minutes: 345
         env:

@@ -28,7 +28,7 @@ jobs:
             /api/
             /scripts/core/
             /scripts/ci/
-            /web_local/savedata/
+            /web_local/data/
             /scripts/scratch/country_members_last_online.json
 
       - env:

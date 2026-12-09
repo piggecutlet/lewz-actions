@@ -23,7 +23,7 @@ jobs:
             /api/
             /scripts/core/
             /scripts/ci/
-            /web_local/savedata/
+            /web_local/data/
             /scripts/scratch/cave_panel_baseline.mjs
 
       - env:

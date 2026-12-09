@@ -36,7 +36,7 @@ jobs:
             /api/
             /scripts/core/
             /scripts/ci/
-            /web_local/savedata/
+            /web_local/data/
             /scripts/scratch/world_owners_*.json
 
       - env:

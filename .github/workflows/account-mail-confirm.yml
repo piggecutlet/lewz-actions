@@ -31,7 +31,7 @@ jobs:
           sparse-checkout: |
             /scripts/core/
             /scripts/ci/
-            /web_local/savedata/
+            /web_local/data/
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
