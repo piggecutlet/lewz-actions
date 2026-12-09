@@ -9,6 +9,9 @@ on:
       shard:
         required: false
         default: ""
+      settle:
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -49,13 +52,17 @@ jobs:
           case "$state" in
             *[!0-9]*) exit 1 ;;
           esac
+          settle=$(jq -r '.inputs.settle // ""' "$GITHUB_EVENT_PATH")
           case "$shard" in
             "" | [0-9]/[0-9]*) ;;
             *) exit 1 ;;
           esac
+          case "$settle" in
+            *[!0-9]*) exit 1 ;;
+          esac
           main() {
             cd src
-            node scripts/ci/account/user_info_light.mjs "$login" ${state:+--state=$state} ${shard:+--shard=$shard}
+            node scripts/ci/account/user_info_light.mjs "$login" ${state:+--state=$state} ${shard:+--shard=$shard} ${settle:+--settle=$settle}
           }
           . .github/scripts/logged.sh
           start_logged main
