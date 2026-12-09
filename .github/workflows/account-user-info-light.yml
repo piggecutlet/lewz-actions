@@ -28,6 +28,7 @@ jobs:
             /scripts/vercel/
             /scripts/ci/
             /scripts/scratch/*.json
+            /scripts/scratch/user_info_light/
             /web_local/savedata/
 
       - env:
