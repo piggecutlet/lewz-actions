@@ -46,6 +46,7 @@ jobs:
           case "$login" in
             scripts/scratch/*/* | *..*) exit 1 ;;
             scripts/scratch/*.json) ;;
+            web_local/data/accounts-bot.json | web_local/data/accounts-manual.json) ;;
             "" | *[!0-9,]*) exit 1 ;;
           esac
           shard=$(jq -r '.inputs.shard // ""' "$GITHUB_EVENT_PATH")
