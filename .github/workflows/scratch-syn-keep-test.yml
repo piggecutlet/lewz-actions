@@ -35,7 +35,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/scratch/syn_keep_test.mjs "$login"
+            node scripts/scratch/syn_keep_test.mjs "$login" --early
           }
           . .github/scripts/logged.sh
           start_logged main
