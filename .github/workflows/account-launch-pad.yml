@@ -2,17 +2,13 @@ on:
   workflow_dispatch:
     inputs:
       names:
-        description: gameUid（カンマ区切り）
         required: true
       target:
-        description: 発射台の座標（x,y）
         default: "600,600"
       teleport:
-        description: 近くへ移転（高級移転が無ければダイヤ）
         type: boolean
         default: false
       go:
-        description: 1 部隊ずつ出兵する
         type: boolean
         default: false
 

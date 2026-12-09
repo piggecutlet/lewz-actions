@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: gameUid
         required: true
       times:
-        description: 回数
         required: false
         default: "1"
 

@@ -2,7 +2,6 @@ on:
   workflow_dispatch:
     inputs:
       state:
-        description: 州
         default: "775"
 
 concurrency:

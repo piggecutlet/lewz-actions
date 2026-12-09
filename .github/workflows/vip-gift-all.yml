@@ -2,23 +2,18 @@ on:
   workflow_dispatch:
     inputs:
       alliance:
-        description: 同盟の ID をカンマ区切り（空なら 775_001 → 775_002 → 775_003 → 775_004 → 775_005）
         required: false
         default: ""
       count:
-        description: 先頭からこの件数だけ（空なら全件）
         required: false
         default: ""
       retry:
-        description: kind vip にした件でもダイヤが 5,000 以上残っていればもう一度回す
         type: boolean
         default: false
       leftover:
-        description: VIP ではなく、贈与前・兵のある削除申請済み・ダイヤ 28 万以上の削除申請済みを贈る（終わったら次を起動する）
         type: boolean
         default: false
       parallel:
-        description: 同時に回す件数（空なら 30）
         required: false
         default: ""
 

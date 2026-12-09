@@ -2,7 +2,6 @@ on:
   workflow_dispatch:
     inputs:
       uid:
-        description: 試す gameUid（贈与済みの捨てる件）
         required: true
 
 concurrency:

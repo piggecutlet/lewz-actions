@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: gameUid
         required: true
       item:
-        description: 加速アイテムの itemId（200201 は汎用の加速 5 分）
         required: true
 
 permissions:

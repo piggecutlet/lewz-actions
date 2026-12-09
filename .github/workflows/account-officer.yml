@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       names:
-        description: gameUid（カンマ区切り）
         required: true
       chapter_only:
-        description: 章報酬だけ受け取る
         type: boolean
         default: false
 

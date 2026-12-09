@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       uid:
-        description: 受信箱を持っている gameUid
         required: true
       all:
-        description: 届いている全部のリンクを古い順に開く
         type: boolean
         default: false
 

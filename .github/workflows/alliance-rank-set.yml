@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       names:
-        description: gameUid（カンマ区切り）
         required: true
       rank:
-        description: 階級（2〜4）
         required: true
         default: "4"
 

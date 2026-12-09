@@ -2,13 +2,10 @@ on:
   workflow_dispatch:
     inputs:
       uid:
-        description: gameUid
         required: true
       name:
-        description: 新しい名前（英数字と空白）。random なら Tmp + 数字 5 桁。check_only ならカンマ区切りで複数
         required: true
       check_only:
-        description: 改名せず、名前が使えるかだけ確かめる
         type: boolean
         default: false
 

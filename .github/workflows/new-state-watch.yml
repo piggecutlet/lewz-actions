@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       state:
-        description: 新規作成の割り当て先になるのを待つ州
         required: true
       dry_run:
-        description: 同じ uuid で 1 分おきに 3 回だけ送り、応答を出して終わる
         type: boolean
         default: false
 

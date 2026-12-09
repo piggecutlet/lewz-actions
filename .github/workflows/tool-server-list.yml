@@ -2,7 +2,6 @@ on:
   workflow_dispatch:
     inputs:
       login:
-        description: ログインする gameUid（州一覧を読むために 1 件ログインする）
         required: true
 
 permissions:

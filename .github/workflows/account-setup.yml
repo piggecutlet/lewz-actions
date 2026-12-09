@@ -5,15 +5,12 @@ on:
         required: false
         default: ""
       delete_account:
-        description: 1 回目の削除申請（この run で作った件）
         type: boolean
         default: true
       second_delete:
-        description: 2 回目の削除申請（7 日たった件）
         type: boolean
         default: true
       grow_army:
-        description: grow-army
         type: choice
         default: 既定
         options:
@@ -37,19 +34,15 @@ on:
         required: false
         default: ""
       seats:
-        description: 使う枠の持ち主の gameUid,...（空なら accounts.json の小隊用アカウント）
         required: false
         default: ""
       skip_build_base:
-        description: build-base を飛ばす
         type: boolean
         default: false
       officer:
-        description: 教官をランク 5
         type: boolean
         default: false
       force:
-        description: 小隊の結晶の確かめを飛ばす
         type: boolean
         default: false
       no_alliance:
@@ -71,14 +64,11 @@ on:
         type: boolean
         default: false
       dry_run:
-        description: 1 周目に脱退させる件・作る件数・使う枠を出すだけ（何もしない）
         type: boolean
         default: false
       state:
-        description: 州
         default: "775"
       vip_center:
-        description: VIP を移す中心 x,y（空なら手動アカウントの今の位置を al.rank から読む）
         required: false
         default: ""
 

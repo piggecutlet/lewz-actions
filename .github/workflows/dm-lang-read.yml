@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       reader:
-        description: 受け手の gameUid
         required: true
       sender:
-        description: 送り手の gameUid
         required: true
 
 permissions:

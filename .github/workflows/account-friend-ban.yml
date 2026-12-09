@@ -2,17 +2,14 @@ on:
   workflow_dispatch:
     inputs:
       login:
-        description: ログインする gameUid
         required: true
       prefix:
-        description: 名前の前半（番号の前まで）
         required: true
       from:
         required: true
       to:
         required: true
       replace:
-        description: 名前が前半で始まらない相手のブロックを先に解除する
         type: boolean
         default: false
 

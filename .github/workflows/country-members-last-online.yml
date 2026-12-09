@@ -2,7 +2,6 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 確認用（件数だけ。get.remote.al.info は 1 同盟だけ）
         type: boolean
         default: true
 

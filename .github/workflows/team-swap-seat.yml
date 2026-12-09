@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       pairs:
-        description: 押さえている側の gameUid:新しい側の gameUid をカンマ区切り
         required: true
       team:
-        description: 小隊の teamId
         required: true
 
 concurrency:

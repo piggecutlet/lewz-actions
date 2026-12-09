@@ -2,15 +2,12 @@ on:
   workflow_dispatch:
     inputs:
       names:
-        description: 空なら 7 日たった行へ 2 回目の申請
         required: false
         default: ""
       move:
-        description: 申請の前に脱退と移転をする（同盟に入っていないなら不要）
         type: boolean
         default: true
       state:
-        description: 州（脱退と移転で使う）
         default: "775"
 
 concurrency:

@@ -2,13 +2,10 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: gameUid
         required: true
       hero_id:
-        description: 士官の heroId（省くと鉄壁車神 240065）
         default: "240065"
       card:
-        description: その士官のカードの itemId（省くと鉄壁車神 206036）
         default: "206036"
 
 permissions:

@@ -2,33 +2,24 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: gameUid
         required: true
       size:
-        description: 1 部隊の体数の上限（--size。空なら待機兵を均等に割る）
         default: ""
       high:
-        description: 狙える一番高い Lv から倒す（--high）
         type: boolean
         default: false
       lv:
-        description: 狙う Lv をこの順に（--lv。例 13,14。空なら Lv.1 から）
         default: ""
       army:
-        description: 出す兵種の armId（--army。例 107309。空なら 4 兵種）
         default: ""
       limit:
-        description: 出撃の回数の上限（--limit。空なら上限なし）
         default: ""
       earth:
-        description: 手持ちのアースコアがこの個数以上なら止める（--earth。空なら止めない）
         default: ""
       no_shield:
-        description: ピースシールドを買わない（--no-shield）
         type: boolean
         default: false
       daily:
-        description: 毎日この時間帯（JST）だけ回す（例 01:00-07:00,13:00-19:00。時刻の早い順にカンマで並べる。空なら今すぐ回す。limit とは一緒に使えない。earth と一緒なら、届いた日は終わりの時刻まで待って翌日へ）
         default: ""
 
 concurrency:
@@ -184,9 +175,8 @@ jobs:
           fi
           exit $code
 
-      - name: 時間切れ
-        if: env.timeout == '1'
-        run: echo "時間切れ"
+      - if: env.timeout == '1'
+        run: exit 0
 
       - if: always()
         env:
@@ -209,13 +199,11 @@ jobs:
           name=$(jq -r .inputs.name "$GITHUB_EVENT_PATH")
           n=""
           for i in 1 2 3 4 5; do
-            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '[.jobs[].steps[] | select(.name == "時間切れ" and .conclusion == "success")] | length') && break
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '[.jobs[].steps[] | select(.name == "Run exit 0" and .conclusion == "success")] | length') && break
             n=""
-            echo "run の結果を読めなかったので 30 秒後にやり直す（$i 回目）"
             sleep 30
           done
           if [ -z "$n" ]; then
-            echo "run の結果を 5 回とも読めなかった"
             exit 1
           fi
           if [ "$n" -gt 0 ]; then
@@ -230,12 +218,9 @@ jobs:
             daily=$(jq -r '.inputs.daily // ""' "$GITHUB_EVENT_PATH")
             for i in 1 2 3 4 5; do
               if gh workflow run core-hunt-vein.yml -R "$GITHUB_REPOSITORY" -f name="$name" -f size="$size" -f high="$high" -f lv="$lv" -f army="$army" -f limit="$limit" -f earth="$earth" -f no_shield="$no_shield" -f daily="$daily"; then
-                echo "続きを起動した"
                 exit 0
               fi
-              echo "続きを起動できなかったので 30 秒後にやり直す（$i 回目）"
               sleep 30
             done
-            echo "続きを 5 回とも起動できなかった"
             exit 1
           fi

@@ -12,25 +12,20 @@ on:
           - Lv.10 射手
           - Lv.10 車両,Lv.10 射手,Lv.10 戦士
       no_alliance:
-        description: 自分の同盟に入れずに訓練する
         type: boolean
         default: false
       old:
-        description: grow-army の印が無い昔の setup の件を使う
         type: boolean
         default: false
       count:
-        description: 使う件数（空なら amount から決める）
         required: false
         default: ""
       amount:
-        description: 作る体数の目安
         default: "10000000"
       dry_run:
         type: boolean
         default: false
       state:
-        description: 州
         default: "775"
 
 concurrency:

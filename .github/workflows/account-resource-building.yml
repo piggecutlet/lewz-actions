@@ -2,26 +2,20 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: gameUid
         required: true
       build:
-        description: 農地・油田・製鋼所・合金鉱山を 1 つずつ即時完成で建てる
         type: boolean
         default: false
       build_chip:
-        description: 第一区にチップ工場を 1 つ即時完成で建てる
         type: boolean
         default: false
       collect:
-        description: 資源施設を 1 棟ずつ回収する
         type: boolean
         default: false
       collect_all:
-        description: build.collect.all で全部まとめて回収する
         type: boolean
         default: false
       collect_first:
-        description: 種類ごとに最初の 1 棟だけ回収する（build.collect の type。空なら送らない）
         default: ""
 
 permissions:

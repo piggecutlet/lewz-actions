@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: 盟主の gameUid
         required: true
       kick_all:
-        description: 解散の前にほかのメンバーを全員外す
         type: boolean
         default: false
 

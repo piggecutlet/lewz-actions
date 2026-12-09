@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       login:
-        description: 受け取らせる gameUid
         required: true
       limit:
-        description: 試すギフトの件数
         default: "3"
 
 permissions:

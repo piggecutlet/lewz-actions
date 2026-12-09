@@ -2,7 +2,6 @@ on:
   workflow_dispatch:
     inputs:
       leaders:
-        description: 隊長の gameUid（カンマ区切り）
         required: true
 
 permissions:

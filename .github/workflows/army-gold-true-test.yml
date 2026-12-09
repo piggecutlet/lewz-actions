@@ -2,7 +2,6 @@ on:
   workflow_dispatch:
     inputs:
       game_uid:
-        description: gameUid
         required: true
 
 permissions:

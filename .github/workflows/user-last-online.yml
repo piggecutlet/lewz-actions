@@ -2,16 +2,12 @@ on:
   workflow_dispatch:
     inputs:
       login:
-        description: ログイン元の gameUid
         required: true
       state:
-        description: 相手の州
         required: true
       name:
-        description: 相手の表示名
         required: true
       item_id:
-        description: uuid の元になる itemId
         required: false
         default: "400875"
 

@@ -2,7 +2,6 @@ on:
   workflow_dispatch:
     inputs:
       login:
-        description: ログインする gameUid（この人の同盟のメンバーを読む）
         required: true
       names:
         required: false

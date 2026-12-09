@@ -2,7 +2,6 @@ on:
   workflow_dispatch:
     inputs:
       login:
-        description: ログインする gameUid
         required: true
       state:
         required: false

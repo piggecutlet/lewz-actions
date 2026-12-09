@@ -2,7 +2,6 @@ on:
   workflow_dispatch:
     inputs:
       uid:
-        description: gameUid
         required: true
       alliance:
         required: true
@@ -63,9 +62,8 @@ jobs:
           fi
           exit $code
 
-      - name: 時間切れ
-        if: env.timeout == '1'
-        run: echo "時間切れ"
+      - if: env.timeout == '1'
+        run: exit 0
 
       - if: always()
         env:
@@ -84,8 +82,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT || github.token }}
         run: |
-          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '[.jobs[].steps[] | select(.name == "時間切れ" and .conclusion == "success")] | length')
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '[.jobs[].steps[] | select(.name == "Run exit 0" and .conclusion == "success")] | length')
           if [ "$n" -gt 0 ]; then
             gh workflow run account-rename-join.yml -R "$GITHUB_REPOSITORY" -f uid="$(jq -r .inputs.uid "$GITHUB_EVENT_PATH")" -f alliance="$(jq -r .inputs.alliance "$GITHUB_EVENT_PATH")" -f nicks="$(jq -r .inputs.nicks "$GITHUB_EVENT_PATH")"
-            echo "続きを起動した"
           fi

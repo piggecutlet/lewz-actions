@@ -2,7 +2,6 @@ on:
   workflow_dispatch:
     inputs:
       state:
-        description: 州
         required: true
 
 permissions:

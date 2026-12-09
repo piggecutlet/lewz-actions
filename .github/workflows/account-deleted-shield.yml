@@ -4,7 +4,6 @@ on:
       grow_army:
         required: false
       state:
-        description: 州
         default: "775"
 
 concurrency:

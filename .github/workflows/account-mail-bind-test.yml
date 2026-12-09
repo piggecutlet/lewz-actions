@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       uid:
-        description: 試す gameUid（kind deleted・未加入・備考なし・小隊なしの捨てる件）
         required: true
       replace:
-        description: 連携のあとに別のメールアドレスへ付け替える
         type: boolean
         default: false
       sub:

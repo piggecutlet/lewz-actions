@@ -2,22 +2,17 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: 相手の表示名
         required: true
       only_send_lv10_zombie:
-        description: Lv.10 ゾンビ ネメシスを贈る
         type: boolean
         default: false
       only_send_lv10_archer:
-        description: Lv.10 射手 シャドウアサシンを贈る
         type: boolean
         default: false
       only_send_lv10_vehicle:
-        description: Lv.10 車両 ピースメーカーを贈る
         type: boolean
         default: false
       only_send_lv10_warrior:
-        description: Lv.10 戦士 Zヒーローを贈る
         type: boolean
         default: false
 

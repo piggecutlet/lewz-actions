@@ -4,10 +4,8 @@ on:
       started:
         required: true
       state:
-        description: 州
         default: "775"
       alliance:
-        description: 同盟の ID（vip-alliance-gift-cycle の後片付け。空なら account-setup の後片付け）
         required: false
         default: ""
 

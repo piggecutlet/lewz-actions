@@ -2,14 +2,11 @@ on:
   workflow_dispatch:
     inputs:
       points:
-        description: 足す都市の座標（x,y をスペース区切り。空なら表の値と状態を最新にするだけ）
         required: false
         default: ""
       state:
-        description: 州
         default: "775"
       login:
-        description: ログインする gameUid（空ならその州の自動アカウントの最後の 1 件）
         required: false
         default: ""
 

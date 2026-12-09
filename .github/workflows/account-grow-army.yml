@@ -2,7 +2,6 @@ on:
   workflow_dispatch:
     inputs:
       names:
-        description: gameUid（カンマ区切り）
         required: true
       mode:
         type: choice
@@ -25,15 +24,12 @@ on:
         required: false
         default: ""
       delete_account:
-        description: 削除申請
         type: boolean
         default: false
       double_advanced:
-        description: 高級移転を 2 個まで買う
         type: boolean
         default: false
       state:
-        description: 州
         default: "775"
 
 permissions:

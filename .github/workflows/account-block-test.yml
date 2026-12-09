@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       a:
-        description: ブロックする側の gameUid
         required: true
       b:
-        description: DM を送る側の gameUid
         required: true
 
 permissions:

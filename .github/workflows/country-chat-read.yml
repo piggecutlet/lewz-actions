@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       login:
-        description: ログイン元の gameUid
         required: true
       state:
-        description: 州（国際チャット country_<州> を読む）
         required: true
 
 permissions:

@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       names:
-        description: gameUid（カンマ区切り）
         required: true
       state:
-        description: 州
         default: "775"
       buy_only:
         type: boolean

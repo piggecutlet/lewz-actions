@@ -2,21 +2,16 @@ on:
   workflow_dispatch:
     inputs:
       names:
-        description: gameUid（省くと備考が VIP の自動アカウントの全件）
         required: false
       morning:
-        description: 時刻に関係なく 9 時の回（解禁・商店・加速・派遣）を流す
         type: boolean
         default: false
       only_send_lv10_zombie:
-        description: 送るのを Lv.10 ゾンビ ネメシスだけにする（1 万体に足りなければ送らない）
         type: boolean
         default: false
       state:
-        description: 州
         default: "775"
       store:
-        description: VIP 商店も回す gameUid（空なら 775 は ArcticFox、ほかの州は回さない）
         required: false
         default: ""
 

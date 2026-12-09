@@ -2,13 +2,10 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: gameUid
         required: true
       count:
-        description: 付けて外す往復の数
         default: "10"
       goal:
-        description: 最強要塞のポイントがこれを超えるまで回す（空なら count の回数だけ）
         default: ""
 
 permissions:

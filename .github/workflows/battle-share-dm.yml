@@ -2,22 +2,16 @@ on:
   workflow_dispatch:
     inputs:
       from:
-        description: 送り手の gameUid
         required: true
       to:
-        description: 受け手の gameUid
         required: true
       mail_uid:
-        description: 戦闘報告のメール uid
         required: true
       report_lang:
-        description: reportLang の文言 ID
         required: true
       attacker:
-        description: msgarr の名前
         required: true
       send:
-        description: 送る（false なら表示名の確認だけ）
         type: boolean
         default: false
 

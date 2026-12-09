@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       login:
-        description: deviceId の出所の gameUid
         required: true
       gameUid:
-        description: ログインに使う gameUid
         required: true
 
 permissions:

@@ -2,26 +2,20 @@ on:
   workflow_dispatch:
     inputs:
       names:
-        description: gameUid（カンマ区切り）
         required: true
       kinds:
-        description: 食料 / 燃料 / 鉄鋼 / 合金 をカンマ区切り（空なら 4 種）。「食料:100000」で届けたい量（税 10% を上乗せして送る）
         required: false
         default: ""
       to:
-        description: 送り先の gameUid（空なら 775 は Empire061775、ほかの州は必須。Empire061775 以外なら同盟 775_001 への加入をしない）
         required: false
         default: ""
       teleport:
-        description: 送り先の付近へ移転する gameUid をカンマ区切り（空なら移転しない）
         required: false
         default: ""
       dry_run:
-        description: 加入しない。移転の候補と手持ち・補給の残り・ダイヤを出すだけ
         type: boolean
         default: false
       state:
-        description: 州
         default: "775"
 
 permissions:

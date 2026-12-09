@@ -2,18 +2,14 @@ on:
   workflow_dispatch:
     inputs:
       names:
-        description: gameUid（カンマ区切り）
         required: true
       target:
-        description: 撤退させる都市の座標（x,y）
         required: false
         default: ""
       delete_account:
-        description: 削除申請
         type: boolean
         default: false
       state:
-        description: 州
         default: "775"
 
 permissions:

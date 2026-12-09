@@ -18,7 +18,6 @@ on:
           - VIP
           - VIP_NEW_ALLIANCE
       delay_minutes:
-        description: 書き換えるまで待つ分（0 ならすぐ。最大 330）
         required: false
         default: "0"
 

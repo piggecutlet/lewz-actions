@@ -2,13 +2,11 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: 送り手の gameUid
         required: true
       count:
         required: false
         default: "10"
       stay:
-        description: 同盟に入ったまま贈る（脱退と加入をしない。送り手がもう受け手と同じ同盟にいるとき）
         type: boolean
         default: false
 

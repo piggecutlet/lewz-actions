@@ -2,7 +2,6 @@ on:
   workflow_dispatch:
     inputs:
       wait:
-        description: 終わるのを待つ run の番号
         required: true
       stage:
         type: choice
@@ -11,13 +10,10 @@ on:
           - vehicle
         default: zombie
       to:
-        description: 相手の gameUid
         required: true
       alliance:
-        description: 贈る同盟の ID
         required: true
       shield_before:
-        description: account-gift-soldier.yml の shield_before
         default: ""
 
 permissions:

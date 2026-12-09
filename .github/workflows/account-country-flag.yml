@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       account:
-        description: gameUid
         required: true
       flag:
-        description: 国コード
         required: true
         default: US
 

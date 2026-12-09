@@ -2,13 +2,10 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: gameUid
         required: true
       items:
-        description: アイテムID:個数（カンマ区切り。例 203256:8,200046:100）
         required: true
       dry_run:
-        description: 買わずにダイヤと見込みの額だけ出す
         type: boolean
         default: true
 

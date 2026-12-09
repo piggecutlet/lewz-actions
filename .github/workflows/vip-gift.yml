@@ -2,16 +2,12 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: 相手の表示名
         required: true
       xy:
-        description: 相手の座標（x,y。1 マスずれていてよい）
         required: true
       arm:
-        description: 兵種 ID
         default: "107309"
       accounts:
-        description: 送るアカウントの数
         default: "20"
 
 permissions:

@@ -4,10 +4,8 @@ on:
       defender:
         required: true
       attackers:
-        description: gameUid,gameUid,...
         required: true
       target:
-        description: x,y
         required: true
 
 permissions:

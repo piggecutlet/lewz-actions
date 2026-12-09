@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       game_uid:
-        description: gameUid
         required: true
       arm_id:
-        description: 兵種の id
         required: true
 
 permissions:

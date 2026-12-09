@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: gameUid
         required: true
       level:
-        description: 地平線アルファの目標の Lv
         default: "5"
 
 permissions:

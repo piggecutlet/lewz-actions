@@ -2,15 +2,12 @@ on:
   workflow_dispatch:
     inputs:
       limit:
-        description: 試し用。出撃の回数（全件の合計）。入れると日課を見ずにこの回数で止め、setup を起動しない
         required: false
         default: ""
       names:
-        description: 試し用。gameUid（カンマ区切り）。入れると小隊用アカウントの代わりに使う。小隊に入っていないアカウントは日課を読めないので limit が必須
         required: false
         default: ""
       state:
-        description: 州
         default: "775"
 
 concurrency:

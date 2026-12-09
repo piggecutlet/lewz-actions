@@ -2,17 +2,14 @@ on:
   workflow_dispatch:
     inputs:
       game_uid:
-        description: gameUid
         required: true
       dry_run:
         type: boolean
         default: true
       product_id:
-        description: 特価セールの商品の id
         required: false
         default: ""
       cost_item_id:
-        description: pay.before.check に送る costItemId（2260073 / 2260074 は不可）
         required: false
         default: ""
 

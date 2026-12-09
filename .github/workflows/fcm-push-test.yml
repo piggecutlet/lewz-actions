@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       to:
-        description: 受け手の gameUid
         required: true
       from:
-        description: 送り手の gameUid
         required: true
       mode:
         type: choice

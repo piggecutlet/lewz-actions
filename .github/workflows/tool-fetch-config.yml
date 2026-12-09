@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       login:
-        description: ログインする gameUid（kind deleted の行）
         required: true
       version:
-        description: ログインで名乗る版（空なら 1.0.438）
         required: false
         default: ""
 

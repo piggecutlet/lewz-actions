@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: gameUid（既定は Empire0fc1d775）
         default: 645412375000775
       ids:
-        description: 科学技術 ID をカンマ区切りで（all で全件）
         default: 259000,259100
 
 permissions:

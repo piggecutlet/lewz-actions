@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       kind:
-        description: 読む kind（カンマ区切り）
         default: sng,core-hunt,cnl
       state:
-        description: 州
         default: "775"
 
 permissions:

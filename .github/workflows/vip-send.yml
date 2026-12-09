@@ -2,13 +2,10 @@ on:
   workflow_dispatch:
     inputs:
       names:
-        description: gameUid（カンマ区切り。省くと備考が VIP の自動アカウントの全件）
         required: false
       state:
-        description: 州（gameUid を省いたときの州）
         default: "775"
       only_send_lv10_zombie:
-        description: Lv.10 ゾンビ ネメシスだけを 1 万体まで作って贈る
         type: boolean
         default: false
 

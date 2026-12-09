@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: 対象の gameUid（kind manual だけ）
         required: true
       op:
-        description: 操作
         required: true
         type: choice
         options:
@@ -14,14 +12,11 @@ on:
           - break
           - rebuild
       lv:
-        description: 入れるコアの Lv
         required: true
       count:
-        description: 回数
         required: false
         default: "1"
       stop:
-        description: パワー突破で止める Lv
         required: false
         default: "9"
 

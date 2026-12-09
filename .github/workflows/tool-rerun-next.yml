@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       run:
-        description: 前の run の番号
         required: true
       workflow:
-        description: 見張るワークフローのファイル名
         required: true
 
 permissions:

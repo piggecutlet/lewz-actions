@@ -2,7 +2,6 @@ on:
   workflow_dispatch:
     inputs:
       names:
-        description: gameUid（VIP 商店の一覧を読むだけ。買わない）
         required: true
 
 permissions:

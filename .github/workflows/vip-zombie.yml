@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       names:
-        description: gameUid（カンマ区切り）
         required: true
       goal:
-        description: 作る体数（待機兵がこの数になるまで）
         default: "10000"
 
 permissions:

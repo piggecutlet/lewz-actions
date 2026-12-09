@@ -2,15 +2,12 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: gameUid
         required: true
       types:
-        description: 消すメールの type（カンマ区切り。例 41,4）
         required: true
       titles:
         default: ""
       limit:
-        description: 古い順に消す通数（空なら全部）
         default: ""
 
 permissions:

@@ -2,17 +2,13 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: 移転先の座標（x,y）
         required: true
       names:
-        description: gameUid（カンマ区切り）
         required: true
       diamond:
-        description: 高級移転が無ければダイヤ
         type: boolean
         default: false
       dry_run:
-        description: 候補を近い順に 5 件出すだけ（移転しない）
         type: boolean
         default: false
 

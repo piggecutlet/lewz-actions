@@ -2,16 +2,12 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: 捕まえた側の gameUid
         required: true
       target:
-        description: 捕虜の持ち主の gameUid
         required: true
       hero_id:
-        description: 捕虜の heroId（省くと教官 240031）
         default: "240031"
       start_at:
-        description: 空でなければ、この時刻（例 2026-11-12T08:43:00+09:00）まで待ってから処刑する。5 時間ごとに次の run へ引き継ぐ。時刻のあとは 5 分ごとに 1 時間まで送り直す
         default: ""
 
 permissions:

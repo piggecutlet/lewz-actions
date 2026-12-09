@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       a:
-        description: 確かめる側の gameUid
         required: true
       b:
-        description: 読む側の gameUid
         required: true
 
 permissions:

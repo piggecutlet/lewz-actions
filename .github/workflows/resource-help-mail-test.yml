@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: gameUid
         required: true
       delete:
-        description: 消してからログインし直して読む
         type: boolean
         default: false
 

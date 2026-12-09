@@ -2,7 +2,6 @@ on:
   workflow_dispatch:
     inputs:
       start_at:
-        description: 空でなければ、この時刻（例 2026-11-17T04:00:00+09:00）まで待ってから始める。5 時間ごとに次の run へ引き継ぐ。終わったら次の 4:00 で次の run を起動する
         default: ""
 
 concurrency:

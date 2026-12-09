@@ -2,7 +2,6 @@ on:
   workflow_dispatch:
     inputs:
       uid:
-        description: 試す gameUid（候補パスワードを持っている件）
         required: true
 
 concurrency:

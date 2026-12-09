@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: gameUid
         required: true
       saved:
-        description: saved でお気に入りだけ
         required: false
         default: ""
 

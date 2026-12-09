@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       alliance:
-        description: 贈る同盟の ID（775_002 など）
         required: true
       accept:
-        description: 加入申請を待つ gameUid（この人が申請したら承認して贈る）
         required: true
       arm:
         type: choice
@@ -15,14 +13,11 @@ on:
           - Lv.10 車両
           - Lv.10 射手
       amount:
-        description: 贈る体数の合計
         required: true
       ignore_shield:
-        description: 申請が来て本番を起動するとき、シールドが切れた件・残りが 1 時間を切る件も使う
         type: boolean
         default: false
       state:
-        description: 州
         default: "775"
 
 concurrency:

@@ -2,13 +2,10 @@ on:
   workflow_dispatch:
     inputs:
       id:
-        description: 自分の同盟の ID（775_002 など）
         required: true
       accept:
-        description: 承認する gameUid（カンマ区切り）。accept も refuse も空なら申請の一覧を出すだけ
         required: false
       refuse:
-        description: 拒否する gameUid（カンマ区切り）
         required: false
 
 permissions:

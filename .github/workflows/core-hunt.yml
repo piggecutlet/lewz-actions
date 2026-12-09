@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       kinds:
-        description: ジョブごとに回す kind（JSON の配列。要素はカンマ区切りの kind）
         default: '["core-hunt"]'
       state:
-        description: 州
         default: "775"
 
 concurrency:
@@ -70,13 +68,11 @@ jobs:
           fi
           exit $code
 
-      - name: 時間切れ
-        if: env.timeout == '1'
-        run: echo "時間切れ"
+      - if: env.timeout == '1'
+        run: exit 0
 
-      - name: レスポンスコアが落ちた
-        if: env.dropped == '1'
-        run: echo "レスポンスコアが落ちた"
+      - if: env.dropped == '1'
+        run: ":"
 
       - if: always()
         run: |
@@ -107,24 +103,19 @@ jobs:
           kinds=$(jq -r '.inputs.kinds // "[\"core-hunt\"]"' "$GITHUB_EVENT_PATH")
           n=""
           for i in 1 2 3 4 5; do
-            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '[.jobs[].steps[] | select((.name == "時間切れ" and .conclusion == "success") or (.name == "レスポンスコアが落ちた" and .conclusion == "success"))] | length') && break
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '[.jobs[].steps[] | select((.name == "Run exit 0" and .conclusion == "success") or (.name == "Run :" and .conclusion == "success"))] | length') && break
             n=""
-            echo "run の結果を読めなかったので 30 秒後にやり直す（$i 回目）"
             sleep 30
           done
           if [ -z "$n" ]; then
-            echo "run の結果を 5 回とも読めなかった"
             exit 1
           fi
           if [ "$n" -gt 0 ]; then
             for i in 1 2 3 4 5; do
               if gh workflow run core-hunt.yml -R "$GITHUB_REPOSITORY" -f kinds="$kinds" -f state="$STATE"; then
-                echo "続きを起動した"
                 exit 0
               fi
-              echo "続きを起動できなかったので 30 秒後にやり直す（$i 回目）"
               sleep 30
             done
-            echo "続きを 5 回とも起動できなかった"
             exit 1
           fi

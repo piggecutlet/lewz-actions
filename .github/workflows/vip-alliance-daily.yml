@@ -2,22 +2,17 @@ on:
   workflow_dispatch:
     inputs:
       morning:
-        description: 時刻に関係なく 9 時の回（解禁・商店・加速・775_001 へ入って派遣・775_002 へ戻す）を流す
         type: boolean
         default: false
       state:
-        description: 州
         default: "775"
       approver:
-        description: 775_002 の加入の承認役の gameUid（空なら 775 の Empire064d8775。ほかの州は必須）
         required: false
         default: ""
       captain:
-        description: vip-alliance-gift-cycle.yml へ渡す小隊長の gameUid（空なら 775 の Empire064d9775。ほかの州は必須）
         required: false
         default: ""
       alliance:
-        description: vip-alliance-gift-cycle.yml へ渡す自分の同盟の ID（空なら 775 の 775_002。ほかの州は必須）
         required: false
         default: ""
 

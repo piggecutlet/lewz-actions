@@ -2,13 +2,10 @@ on:
   workflow_dispatch:
     inputs:
       names:
-        description: gameUid（カンマ区切り）
         required: true
       alliance:
-        description: 申請先の同盟 ID（空なら 775 の SNG）
         required: false
       cancel:
-        description: 申請を取り下げる
         type: boolean
         default: false
 

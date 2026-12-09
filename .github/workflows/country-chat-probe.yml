@@ -2,10 +2,8 @@ on:
   workflow_dispatch:
     inputs:
       uid:
-        description: 接続先を聞く uid（カンマ区切り。ログインはしない）
         required: true
       state:
-        description: 州（国際チャット country_<州> を読む）
         required: true
 
 permissions:
