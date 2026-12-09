@@ -74,32 +74,9 @@ jobs:
           IGNORE_SHIELD: ${{ inputs.ignore_shield && '--ignore-shield' || '' }}
           STATE: ${{ inputs.state || '775' }}
         run: |
-          case "$AMOUNT$STATE" in
-            *[!0-9]*) exit 1 ;;
-          esac
-          to=$(jq -r ".inputs.to // \"\"" "$GITHUB_EVENT_PATH")
-          alliance=$(jq -r ".inputs.alliance // \"\"" "$GITHUB_EVENT_PATH")
-          case "$alliance" in
-            *[!0-9_]*) exit 1 ;;
-          esac
-          accept=$(jq -r ".inputs.accept // \"\"" "$GITHUB_EVENT_PATH")
-          case "$accept" in
-            *[!0-9]*) exit 1 ;;
-          esac
-          refuse=$(jq -r ".inputs.refuse // \"\"" "$GITHUB_EVENT_PATH")
-          case "$refuse" in
-            *[!0-9,]*) exit 1 ;;
-          esac
-          shield=$(jq -r ".inputs.shield_before // \"\"" "$GITHUB_EVENT_PATH")
-          case "$shield" in
-            *[!0-9T:+-]*) exit 1 ;;
-          esac
           main() {
             cd src
-            node --max-old-space-size=8192 scripts/ci/gift-soldier/gift_soldier.mjs --arm="$ARM" ${alliance:+"--alliance=$alliance"} ${to:+"--to=$to"} ${accept:+"--accept=$accept"} ${refuse:+"--refuse=$refuse"} ${AMOUNT:+"--amount=$AMOUNT"} ${shield:+"--shield-before=$shield"} --state="$STATE" $DRY_RUN $NO_KICK $IGNORE_SHIELD
-            code=$?
-            node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の gift-soldier で accounts.json を更新する'))"
-            exit $code
+            node scripts/ci/workflow/account-gift-soldier.mjs
           }
           . .github/scripts/logged.sh
           start_logged main

@@ -57,21 +57,9 @@ jobs:
           CAPTAIN: ${{ inputs.captain }}
           ALLIANCE: ${{ inputs.alliance }}
         run: |
-          case "$COUNT" in
-            *[!0-9]*) exit 1 ;;
-          esac
-          case "$STATE" in
-            *[!0-9]*) exit 1 ;;
-          esac
-          case "$APPROVER$CAPTAIN" in
-            *[!0-9]*) exit 1 ;;
-          esac
-          case "$ALLIANCE" in
-            *[!0-9_]*) exit 1 ;;
-          esac
           main() {
             cd src
-            node scripts/ci/vip/vip_alliance_gift.mjs $COUNT $DRY_RUN --ci --state="$STATE" ${APPROVER:+"--approver=$APPROVER"} ${CAPTAIN:+"--captain=$CAPTAIN"} ${ALLIANCE:+"--alliance=$ALLIANCE"}
+            node scripts/ci/workflow/vip-alliance-gift-cycle.mjs
           }
           . .github/scripts/logged.sh
           start_logged main
@@ -84,24 +72,6 @@ jobs:
           STATE: ${{ inputs.state || '775' }}
           ALLIANCE: ${{ inputs.alliance || '775_002' }}
         run: |
-          set +e
-          (
-            pkill -TERM -f 'scripts/(core|ci)/' && :
-            for i in $(seq 1 30); do
-              pgrep -f 'scripts/(core|ci)/' > /dev/null || break
-              sleep 1
-            done
-            pkill -KILL -f 'scripts/(core|ci)/'
-            cd src
-            node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の vip-alliance-gift-cycle で accounts.json を更新する'))"
-          ) >> "$LOG" 2>&1
-          if [ "$JOB_STATUS" = cancelled ]; then
-            if gh workflow run account-setup-cancel.yml -R "$GITHUB_REPOSITORY" -f started="$(gh run view "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" --json startedAt -q .startedAt)" -f state="$STATE" -f alliance="$ALLIANCE" >> "$LOG" 2>&1; then
-              echo "setup-cancel started" >> "$LOG"
-            else
-              echo "setup-cancel failed: check leftover alliance members" >> "$LOG"
-            fi
-          fi
-          set -e
+          (cd src/scripts/ci/workflow && node ./vip-alliance-gift-cycle.mjs finish) >> "$LOG" 2>&1 || :
           . .github/scripts/logged.sh
           finish_logged

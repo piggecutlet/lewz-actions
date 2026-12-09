@@ -125,33 +125,9 @@ jobs:
           STATE: ${{ inputs.state || '775' }}
           VIP_CENTER: ${{ inputs.vip_center }}
         run: |
-          case "$COUNT$SEC" in
-            *[!0-9]*) exit 1 ;;
-          esac
-          case "$STATE" in
-            *[!0-9]*) exit 1 ;;
-          esac
-          [[ -z "$VIP_CENTER" || "$VIP_CENTER" =~ ^[0-9]+,[0-9]+$ ]] || exit 1
-          case "$SEATS" in
-            *[!A-Za-z0-9,:]*) exit 1 ;;
-          esac
-          [[ -z "$TARGET" || "$TARGET" = なし || "$TARGET" =~ ^[0-9]+,[0-9]+$ ]] || exit 1
-          GROW_ARMY_DEFAULT=""
-          [ "$GROW_ARMY" = 既定 ] && GROW_ARMY=$(cd src && node --input-type=module -e 'import { GROW_ARMY } from "./scripts/core/_ci_defaults.mjs"; console.log(GROW_ARMY);') && GROW_ARMY_DEFAULT="--grow-army-default"
-          case "$GROW_ARMY" in
-            "" | なし) grow_army="" ;;
-            4種 | Lv.1 | ゾンビのみ | "Lv.10 車両" | "Lv.10 射手" | "Lv.9 射手") grow_army="--grow-army=$GROW_ARMY" ;;
-            "Lv.9 車両") grow_army="--grow-army=ハーベスター" ;;
-            DF) grow_army="--grow-army=DF" ;;
-            core) grow_army="--grow-army=core" ;;
-            VIP) grow_army=""; OFFICER="--officer"; FIRE="--fire-initial" ;;
-            VIP_NEW_ALLIANCE) grow_army=""; OFFICER="--officer"; FIRE="--fire-initial --no-teleport" ;;
-            *) exit 1 ;;
-          esac
           main() {
-            [ -z "$DRY_RUN$NO_RERUN" ] && gh workflow run tool-rerun-next.yml -R "$GITHUB_REPOSITORY" -f run="$GITHUB_RUN_ID" -f workflow=account-setup.yml
             cd src
-            node scripts/ci/setup/new_dev.mjs $COUNT $DELETE_ACCOUNT $SECOND_DELETE ${grow_army:+"$grow_army"} $GROW_ARMY_DEFAULT ${TARGET:+"--target=$TARGET"} ${SEC:+"--sec=$SEC"} ${SEATS:+"--seats=$SEATS"} $SKIP_BUILD_BASE $NO_ALLIANCE $NO_RERUN $NO_ROSE $NO_GOLD_BOX $NO_WAIT $NO_DIAMOND_REPORT $OFFICER $FIRE $FORCE $DRY_RUN --ci --state="$STATE" --grow-army-option="${GROW_ARMY:-なし}" ${VIP_CENTER:+"--vip-center=$VIP_CENTER"}
+            node scripts/ci/workflow/account-setup.mjs
           }
           . .github/scripts/logged.sh
           start_logged main
@@ -164,28 +140,7 @@ jobs:
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
           STATE: ${{ inputs.state || '775' }}
         run: |
-          set +e
-          (
-            pkill -TERM -f 'scripts/(core|ci)/' && :
-            for i in $(seq 1 30); do
-              pgrep -f 'scripts/(core|ci)/' > /dev/null || break
-              sleep 1
-            done
-            pkill -KILL -f 'scripts/(core|ci)/'
-            cd src
-            node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts())"
-            if [ -n "$VERCEL_DEPLOY_HOOK" ]; then
-              curl -fsS -X POST "$VERCEL_DEPLOY_HOOK"
-            fi
-          ) >> "$LOG" 2>&1
-          if [ "$JOB_STATUS" = cancelled ]; then
-            if gh workflow run account-setup-cancel.yml -R "$GITHUB_REPOSITORY" -f started="$(gh run view "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" --json startedAt -q .startedAt)" -f state="$STATE" >> "$LOG" 2>&1; then
-              echo "setup-cancel started" >> "$LOG"
-            else
-              echo "setup-cancel failed: check leftover alliance members" >> "$LOG"
-            fi
-          fi
-          set -e
+          (cd src/scripts/ci/workflow && node ./account-setup.mjs finish) >> "$LOG" 2>&1 || :
           . .github/scripts/logged.sh
           finish_logged
 
@@ -193,4 +148,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
           STATE: ${{ inputs.state || '775' }}
-        run: gh workflow run account-setup-cancel.yml -R "$GITHUB_REPOSITORY" -f started="$(gh run view "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" --json startedAt -q .startedAt)" -f state="$STATE"
+        run: node src/scripts/ci/workflow/account-setup.mjs cancel

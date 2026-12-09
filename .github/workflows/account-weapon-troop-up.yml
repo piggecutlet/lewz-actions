@@ -71,78 +71,9 @@ jobs:
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
         run: |
-          target=$(jq -r .inputs.name "$GITHUB_EVENT_PATH")
-          [[ "$target" =~ ^[0-9]+(,[0-9]+)*$ ]] || exit 1
-          opt=""
-          for key in make weapon troop times; do
-            value=$(jq -r ".inputs.$key // \"\"" "$GITHUB_EVENT_PATH")
-            [[ "$value" =~ ^[0-9]*$ ]] || exit 1
-            if [ -n "$value" ]; then
-              opt="$opt --$key=$value"
-            fi
-          done
-          buy=$(jq -r '.inputs.buy // ""' "$GITHUB_EVENT_PATH")
-          [[ "$buy" =~ ^[0-9:,]*$ ]] || exit 1
-          if [ -n "$buy" ]; then
-            opt="$opt --buy=$buy"
-          fi
-          buy_all=$(jq -r '.inputs.buy_all // ""' "$GITHUB_EVENT_PATH")
-          [[ "$buy_all" =~ ^[0-9,]*$ ]] || exit 1
-          if [ -n "$buy_all" ]; then
-            opt="$opt --buy-all=$buy_all"
-          fi
-          hot=$(jq -r '.inputs.hot_buy // ""' "$GITHUB_EVENT_PATH")
-          [[ "$hot" =~ ^[0-9:,]*$ ]] || exit 1
-          if [ -n "$hot" ]; then
-            opt="$opt --hot-buy=$hot"
-          fi
-          pick=$(jq -r '.inputs.open // ""' "$GITHUB_EVENT_PATH")
-          [[ "$pick" =~ ^[0-9:,]*$ ]] || exit 1
-          if [ -n "$pick" ]; then
-            opt="$opt --open=$pick"
-          fi
-          even=$(jq -r '.inputs.open_even // ""' "$GITHUB_EVENT_PATH")
-          [[ "$even" =~ ^[0-9:,+]*$ ]] || exit 1
-          if [ -n "$even" ]; then
-            opt="$opt --open-even=$even"
-          fi
-          open=$(jq -r '.inputs.open_each // ""' "$GITHUB_EVENT_PATH")
-          [[ "$open" =~ ^[0-9,]*$ ]] || exit 1
-          if [ -n "$open" ]; then
-            opt="$opt --open-each=$open"
-          fi
-          gift=$(jq -r '.inputs.gift // ""' "$GITHUB_EVENT_PATH")
-          [[ "$gift" =~ ^([0-9,x]+:[0-9]+:.+)?$ ]] || exit 1
-          gift_arg=""
-          if [ -n "$gift" ]; then
-            gift_arg="--gift=$gift"
-          fi
-          for key in gift_search use_items skin_act skin_deact castle_troop castle_num; do
-            value=$(jq -r ".inputs.$key // \"\"" "$GITHUB_EVENT_PATH")
-            [[ "$value" =~ ^[0-9,]*$ ]] || exit 1
-            if [ -n "$value" ]; then
-              opt="$opt --${key//_/-}=$value"
-            fi
-          done
-          use_to=$(jq -r '.inputs.use_to // ""' "$GITHUB_EVENT_PATH")
-          [[ "$use_to" =~ ^([0-9]+:[0-9]+)?$ ]] || exit 1
-          if [ -n "$use_to" ]; then
-            opt="$opt --use-to=$use_to"
-          fi
-          castle=$(jq -r '.inputs.attack_castle // ""' "$GITHUB_EVENT_PATH")
-          [[ "$castle" =~ ^([0-9]+,[0-9]+)?$ ]] || exit 1
-          if [ -n "$castle" ]; then
-            opt="$opt --attack-castle=$castle"
-          fi
-          if [ "$(jq -r '.inputs.items // "false"' "$GITHUB_EVENT_PATH")" = "true" ]; then
-            opt="$opt --items"
-          fi
           main() {
             cd src
-            printf '%s\n' ${target//,/ } | xargs -P 10 -I{} node scripts/ci/giant-weapon/weapon_troop_up.mjs {} $opt ${gift_arg:+"$gift_arg"}
-            code=$?
-            node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の weapon-troop-up で accounts.json を更新する'))"
-            exit $code
+            node scripts/ci/workflow/account-weapon-troop-up.mjs
           }
           . .github/scripts/logged.sh
           start_logged main

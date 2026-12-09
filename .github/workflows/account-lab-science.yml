@@ -56,57 +56,9 @@ jobs:
           LOG_KEY: ${{ secrets.LOG_KEY }}
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
         run: |
-          name=$(jq -r .inputs.name "$GITHUB_EVENT_PATH")
-          node=$(jq -r .inputs.node "$GITHUB_EVENT_PATH")
-          dry=$(jq -r '.inputs.dry_run // "true"' "$GITHUB_EVENT_PATH")
-          [[ "$name" =~ ^[0-9]+$ ]] || exit 1
-          [[ "$node" =~ ^[0-9]+(,[0-9]+)*$ ]] || exit 1
-          instant=$(jq -r '.inputs.instant // "false"' "$GITHUB_EVENT_PATH")
-          repeat=$(jq -r '.inputs.repeat // "false"' "$GITHUB_EVENT_PATH")
-          goods=$(jq -r '.inputs.goods // "200956"' "$GITHUB_EVENT_PATH")
-          goods_num=$(jq -r '.inputs.goods_num // "333333"' "$GITHUB_EVENT_PATH")
-          diamonds=$(jq -r '.inputs.diamonds // "5000000"' "$GITHUB_EVENT_PATH")
-          [[ "$goods" =~ ^[0-9]+$ ]] || exit 1
-          [[ "$goods_num" =~ ^[0-9]+$ ]] || exit 1
-          [[ "$diamonds" =~ ^[0-9]+$ ]] || exit 1
-          flag=""
-          [ "$dry" = "true" ] && flag="--dry-run"
-          [ "$instant" = "true" ] && flag="$flag --instant"
           main() {
             cd src
-            if [ "$dry" = "true" ] || [ "$repeat" != "true" ]; then
-              node scripts/ci/lab-science/lab_science.mjs "$name" "$node" $flag
-              return
-            fi
-            buy=0
-            keys=0
-            while true; do
-              rc=0
-              node scripts/ci/lab-science/lab_science.mjs "$name" "$node" $flag || rc=$?
-              if [ "$rc" = "0" ]; then
-                return 0
-              elif [ "$rc" = "6" ]; then
-                gh workflow run account-lab-science.yml -R "$GITHUB_REPOSITORY" -f name="$name" -f node="$node" -f dry_run="$dry" -f instant="$instant" -f repeat="$repeat" -f goods="$goods" -f goods_num="$goods_num" -f diamonds="$diamonds" || return 1
-                return 0
-              elif [ "$rc" = "4" ]; then
-                buy=$((buy + 1))
-                [ "$buy" -gt 60 ] && return 4
-                rc=0
-                node scripts/ci/item/item_buy.mjs "$name" "$goods:$goods_num" || rc=$?
-                if [ "$rc" != "0" ]; then
-                  keys=$((keys + 1))
-                  [ "$keys" -gt 80 ] && return 5
-                  node scripts/ci/officer/officer_key.mjs "$name" "$diamonds" --no-gift || return $?
-                  node scripts/ci/item/item_buy.mjs "$name" "$goods:$goods_num" || return $?
-                fi
-              elif [ "$rc" = "5" ]; then
-                keys=$((keys + 1))
-                [ "$keys" -gt 80 ] && return 5
-                node scripts/ci/officer/officer_key.mjs "$name" "$diamonds" --no-gift || return $?
-              else
-                return "$rc"
-              fi
-            done
+            node scripts/ci/workflow/account-lab-science.mjs
           }
           . .github/scripts/logged.sh
           start_logged main

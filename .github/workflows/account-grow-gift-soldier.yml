@@ -69,26 +69,9 @@ jobs:
           OLD_INPUT: ${{ inputs.old }}
           STATE: ${{ inputs.state || '775' }}
         run: |
-          case "$AMOUNT$COUNT$STATE" in
-            *[!0-9]*) exit 1 ;;
-          esac
           main() {
-            [ -z "$DRY_RUN" ] && gh workflow run tool-rerun-next.yml -R "$GITHUB_REPOSITORY" -f run="$GITHUB_RUN_ID" -f workflow=account-grow-gift-soldier.yml
             cd src
-            me=$(gh run view "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" --json createdAt -q .createdAt)
-            while [ "$(gh run list -R "$GITHUB_REPOSITORY" -w account-grow-army.yml -s in_progress --json createdAt -q "[.[] | select(.createdAt < \"$me\")] | length")" != 0 ]; do
-              sleep 60
-            done
-            node --max-old-space-size=8192 scripts/ci/gift-soldier/grow_gift_soldier.mjs --arm="$ARM" ${COUNT:+"--count=$COUNT"} ${AMOUNT:+"--amount=$AMOUNT"} --state="$STATE" $NO_ALLIANCE $OLD $DRY_RUN
-            code=$?
-            node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の grow-gift-soldier で accounts.json を更新する'))"
-            if [ "$code" = 3 ]; then
-              exit 0
-            fi
-            if [ "$code" = 0 ] && [ -z "$DRY_RUN" ]; then
-              gh workflow run account-grow-gift-soldier.yml -R "$GITHUB_REPOSITORY" -f arm="$ARM" -f count="$COUNT" -f amount="$AMOUNT" -f state="$STATE" -f no_alliance="$NO_ALLIANCE_INPUT" -f old="$OLD_INPUT" && :
-            fi
-            exit $code
+            node scripts/ci/workflow/account-grow-gift-soldier.mjs
           }
           . .github/scripts/logged.sh
           start_logged main

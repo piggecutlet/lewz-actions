@@ -54,68 +54,9 @@ jobs:
           CASTLE: ${{ inputs.castle }}
           STATE: ${{ inputs.state || '775' }}
         run: |
-          case "$STATE" in
-            *[!0-9]*) exit 1 ;;
-          esac
-          names=$(jq -r .inputs.names "$GITHUB_EVENT_PATH")
-          case "$names" in
-            "" | *[!0-9,]*) exit 1 ;;
-          esac
-          target=$(jq -r .inputs.target "$GITHUB_EVENT_PATH")
-          [[ "$target" =~ ^[0-9]+,[0-9]+$ ]] || exit 1
-          end=$((SECONDS + 340 * 60))
           main() {
             cd src
-            if [ "$TELEPORT" = "true" ] && [ "$DRY_RUN" != "true" ]; then
-              node scripts/ci/move/teleport_near.mjs "$target" "$names" --diamond || { node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の attack で accounts.json を更新する'))"; exit 1; }
-            fi
-            out=$(node scripts/ci/attack/attack.mjs "$names" --target="$target")
-            echo "$out"
-            kind="都市"
-            extra=""
-            if [ "$CASTLE" = "true" ]; then
-              kind="城"
-              extra="--report"
-            fi
-            echo "$out" | grep -q "^種類 $kind" || exit 1
-            if [ "$DRY_RUN" = "true" ]; then
-              exit 0
-            fi
-            code=1
-            while [ $SECONDS -lt $end ]; do
-              timeout $((end - SECONDS)) node scripts/ci/attack/attack.mjs "$names" --target="$target" --go $extra
-              code=$?
-              [ $code -eq 3 ] || break
-            done
-            if [ "$STAY" != "true" ]; then
-              rest="$names"
-              for i in 1 2 3 4 5 6 7 8 9 10; do
-                left=$(node scripts/ci/alliance/leave_alliance.mjs "$rest")
-                echo "$left"
-                rest=$(echo "$left" | sed -n 's/^流し直す //p')
-                [ -n "$rest" ] || break
-                sleep 60
-              done
-            fi
-            if grep -q "回目: 落ちた" "../$LOG"; then
-              node -e '
-                import("./scripts/core/_readme.mjs").then(({ readAccounts, writeAccounts }) => {
-                  const ids = process.argv[1].split(",");
-                  const data = readAccounts();
-                  for (const a of Object.values(data).flat()) {
-                    if (!ids.includes(a.gameUid) || (a.note || "").includes("attack 済み")) continue;
-                    a.note = a.note ? a.note + " / attack 済み" : "attack 済み";
-                  }
-                  writeAccounts(data);
-                });
-              ' "$names"
-              if [ "$DELETE_ACCOUNT" = "true" ]; then
-                node scripts/ci/move/leave_random_move.mjs "$names" --state="$STATE" || code=1
-                node scripts/ci/delete/delete_account_ci.mjs "$names" || code=1
-              fi
-            fi
-            node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の attack で accounts.json を更新する'))"
-            exit $code
+            LOG="$LOG" node scripts/ci/workflow/account-attack.mjs
           }
           . .github/scripts/logged.sh
           start_logged main

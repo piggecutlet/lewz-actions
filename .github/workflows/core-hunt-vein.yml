@@ -55,123 +55,13 @@ jobs:
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT || github.token }}
           LOG_KEY: ${{ secrets.LOG_KEY }}
         run: |
-          name=$(jq -r .inputs.name "$GITHUB_EVENT_PATH")
-          case "$name" in
-            "" | *[!0-9]*) exit 1 ;;
-          esac
-          size=$(jq -r '.inputs.size // ""' "$GITHUB_EVENT_PATH")
-          case "$size" in
-            *[!0-9]*) exit 1 ;;
-          esac
-          opts=""
-          [ -n "$size" ] && opts="$opts --size=$size"
-          [ "$(jq -r '.inputs.high // false' "$GITHUB_EVENT_PATH")" = "true" ] && opts="$opts --high"
-          for key in lv army limit earth; do
-            v=$(jq -r --arg k "$key" '.inputs[$k] // ""' "$GITHUB_EVENT_PATH")
-            case "$v" in
-              *[!0-9,]*) exit 1 ;;
-            esac
-            if [ -n "$v" ]; then
-              opts="$opts --$key=$v"
-            fi
-          done
-          [ "$(jq -r '.inputs.no_shield // false' "$GITHUB_EVENT_PATH")" = "true" ] && opts="$opts --no-shield"
-          daily=$(jq -r '.inputs.daily // ""' "$GITHUB_EVENT_PATH")
-          [[ "$daily" =~ ^([0-2][0-9]:[0-5][0-9]-[0-2][0-9]:[0-5][0-9](,[0-2][0-9]:[0-5][0-9]-[0-2][0-9]:[0-5][0-9])*)?$ ]] || exit 1
-          if [ -n "$daily" ]; then
-            [[ "$opts" == *--limit=* ]] && exit 1
-            start=""
-            end=""
-            now=$(date +%s)
-            for day in "yesterday " "" "tomorrow "; do
-              for w in ${daily//,/ }; do
-                s=$(TZ=Asia/Tokyo date -d "$day${w%-*}" +%FT%T+09:00)
-                e=$(TZ=Asia/Tokyo date -d "$day${w#*-}" +%FT%T+09:00)
-                if [ "$(date -d "$e" +%s)" -le "$(date -d "$s" +%s)" ]; then
-                  e=$(TZ=Asia/Tokyo date -d "@$(( $(date -d "$e" +%s) + 86400 ))" +%FT%T+09:00)
-                fi
-                if [ -z "$end" ] && [ "$(date -d "$e" +%s)" -gt "$now" ]; then
-                  start=$s
-                  end=$e
-                fi
-              done
-            done
-          fi
-          job_start=$(date +%s)
           main() {
-            gh workflow run tool-rerun-next.yml -R "$GITHUB_REPOSITORY" -f run="$GITHUB_RUN_ID" -f workflow=core-hunt-vein.yml
             cd src
-            if [ -n "$daily" ]; then
-              node scripts/ci/tool/wait_until.mjs "$start"
-              case $? in
-                0) ;;
-                10) exit 10 ;;
-                *) exit 1 ;;
-              esac
-            fi
-            skip_on() {
-              case "$(TZ=Asia/Tokyo date +%H%M)" in 09[0-2]?|21[0-2]?) return 0 ;; esac
-              git fetch -q origin main
-              [ "$(git show origin/main:scripts/ci/skip/core-hunt-vein.txt | tr -d '[:space:]')" = true ]
-            }
-            stop_at=9999999999
-            until_opt=""
-            if [ -n "$daily" ]; then
-              stop_at=$(date -d "$end" +%s)
-              [ $((job_start + 20400)) -lt $stop_at ] && stop_at=$((job_start + 20400))
-              until_opt="--until=$(TZ=Asia/Tokyo date -d @$stop_at +%FT%T+09:00)"
-            fi
-            rc=0
-            while [ "$(date +%s)" -lt $stop_at ]; do
-              if skip_on; then
-                [ -z "$daily" ] && return 0
-                sleep 60
-                continue
-              fi
-              node scripts/ci/core-hunt/core_hunt.mjs "$name" $opts $until_opt &
-              pid=$!
-              stopped=0
-              t=0
-              while kill -0 $pid 2>/dev/null; do
-                sleep 5
-                t=$((t + 5))
-                if [ $t -ge 60 ]; then
-                  t=0
-                  if skip_on; then
-                    kill $pid
-                    stopped=1
-                    break
-                  fi
-                fi
-              done
-              wait $pid
-              rc=$?
-              if [ $stopped -eq 1 ]; then
-                rc=0
-                continue
-              fi
-              break
-            done
-            if [ -n "$daily" ] && [[ "$opts" == *--earth=* ]] && { [ $rc -eq 0 ] || [ $rc -eq 2 ]; }; then
-              node scripts/ci/tool/wait_until.mjs "$end"
-            fi
-            return $rc
+            node scripts/ci/workflow/core-hunt-vein.mjs run
           }
           . .github/scripts/logged.sh
           start_logged main
-          [ -f src/left.txt ] && echo "left=$(cat src/left.txt)" >> "$GITHUB_OUTPUT"
-          code=$CODE
-          if [ -n "$daily" ] && { [ $code -eq 0 ] || [ $code -eq 2 ] || [ $code -eq 10 ]; }; then
-            code=3
-          fi
-          if [ $code -eq 2 ]; then
-            code=0
-          fi
-          if [ $code -eq 3 ]; then
-            echo "timeout=1" >> "$GITHUB_ENV"
-            code=0
-          fi
-          exit $code
+          exit "$CODE"
 
       - if: env.timeout == '1'
         run: exit 0
@@ -190,35 +80,18 @@ jobs:
     if: success()
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout: |
+            scripts/core
+            scripts/ci/workflow
+
       - env:
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT || github.token }}
           LEFT: ${{ needs.run.outputs.left }}
-        run: |
-          name=$(jq -r .inputs.name "$GITHUB_EVENT_PATH")
-          n=""
-          for i in 1 2 3 4 5; do
-            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '[.jobs[].steps[] | select(.name == "Run exit 0" and .conclusion == "success")] | length') && break
-            n=""
-            sleep 30
-          done
-          if [ -z "$n" ]; then
-            exit 1
-          fi
-          if [ "$n" -gt 0 ]; then
-            size=$(jq -r '.inputs.size // ""' "$GITHUB_EVENT_PATH")
-            high=$(jq -r '.inputs.high // false' "$GITHUB_EVENT_PATH")
-            lv=$(jq -r '.inputs.lv // ""' "$GITHUB_EVENT_PATH")
-            army=$(jq -r '.inputs.army // ""' "$GITHUB_EVENT_PATH")
-            limit=$(jq -r '.inputs.limit // ""' "$GITHUB_EVENT_PATH")
-            [ -n "$limit" ] && limit="$LEFT"
-            earth=$(jq -r '.inputs.earth // ""' "$GITHUB_EVENT_PATH")
-            no_shield=$(jq -r '.inputs.no_shield // false' "$GITHUB_EVENT_PATH")
-            daily=$(jq -r '.inputs.daily // ""' "$GITHUB_EVENT_PATH")
-            for i in 1 2 3 4 5; do
-              if gh workflow run core-hunt-vein.yml -R "$GITHUB_REPOSITORY" -f name="$name" -f size="$size" -f high="$high" -f lv="$lv" -f army="$army" -f limit="$limit" -f earth="$earth" -f no_shield="$no_shield" -f daily="$daily"; then
-                exit 0
-              fi
-              sleep 30
-            done
-            exit 1
-          fi
+        run: node src/scripts/ci/workflow/core-hunt-vein.mjs next

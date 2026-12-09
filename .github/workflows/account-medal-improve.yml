@@ -52,73 +52,9 @@ jobs:
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
         run: |
-          names=$(jq -r .inputs.names "$GITHUB_EVENT_PATH")
-          mode=$(jq -r '.inputs.mode // "read"' "$GITHUB_EVENT_PATH")
-          dry_run=$(jq -r '.inputs.dry_run // "true"' "$GITHUB_EVENT_PATH")
-          core_num=$(jq -r '.inputs.core_num // "1000"' "$GITHUB_EVENT_PATH")
-          tran_level=$(jq -r '.inputs.tran_level // "1"' "$GITHUB_EVENT_PATH")
-          type=$(jq -r '.inputs.type // "0"' "$GITHUB_EVENT_PATH")
-          template_id=$(jq -r '.inputs.template_id // ""' "$GITHUB_EVENT_PATH")
-          lock=$(jq -r '.inputs.lock // "1"' "$GITHUB_EVENT_PATH")
-          max_spend=$(jq -r '.inputs.max_spend // "30000"' "$GITHUB_EVENT_PATH")
-          min_gold_left=$(jq -r '.inputs.min_gold_left // "200000"' "$GITHUB_EVENT_PATH")
-          item_id=$(jq -r '.inputs.item_id // "211014"' "$GITHUB_EVENT_PATH")
-          item_num=$(jq -r '.inputs.item_num // "1"' "$GITHUB_EVENT_PATH")
-          sample_n=$(jq -r '.inputs.sample_n // "10"' "$GITHUB_EVENT_PATH")
-          case "$names" in
-            "" | *[!0-9]*) exit 1 ;;
-          esac
-          case "$mode" in
-            read | buy-core | improve | discard | save | lock | buy-item | use-item | sample) ;;
-            *) exit 1 ;;
-          esac
-          case "$dry_run" in
-            true | false) ;;
-            *) exit 1 ;;
-          esac
-          case "$core_num$max_spend$min_gold_left" in
-            "" | *[!0-9]*) exit 1 ;;
-          esac
-          case "$core_num" in
-            "" | *[!0-9]*) exit 1 ;;
-          esac
-          case "$max_spend" in
-            "" | *[!0-9]*) exit 1 ;;
-          esac
-          case "$min_gold_left" in
-            "" | *[!0-9]*) exit 1 ;;
-          esac
-          case "$tran_level" in
-            1 | 2 | 3) ;;
-            *) exit 1 ;;
-          esac
-          case "$type" in
-            0 | 1) ;;
-            *) exit 1 ;;
-          esac
-          case "$template_id" in
-            *[!0-9]*) exit 1 ;;
-          esac
-          case "$item_id" in
-            "" | *[!0-9]*) exit 1 ;;
-          esac
-          case "$item_num" in
-            1 | 2 | 3 | 4 | 5) ;;
-            *) exit 1 ;;
-          esac
-          case "$sample_n" in
-            "" | *[!0-9]*) exit 1 ;;
-          esac
-          if [ "$sample_n" -lt 1 ] || [ "$sample_n" -gt 30 ]; then
-            exit 1
-          fi
-          case "$lock" in
-            0 | 1) ;;
-            *) exit 1 ;;
-          esac
           main() {
             cd src
-            node scripts/ci/medal/medal_improve.mjs "$names" "$mode" "$dry_run" "$core_num" "$tran_level" "$type" "$template_id" "$lock" "$max_spend" "$min_gold_left" "$item_id" "$item_num" "$sample_n"
+            node scripts/ci/workflow/account-medal-improve.mjs
           }
           . .github/scripts/logged.sh
           start_logged main

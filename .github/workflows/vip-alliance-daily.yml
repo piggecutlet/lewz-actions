@@ -54,64 +54,9 @@ jobs:
           CAPTAIN: ${{ inputs.captain }}
           ALLIANCE: ${{ inputs.alliance }}
         run: |
-          case "$STATE" in
-            *[!0-9]*) exit 1 ;;
-          esac
-          case "$APPROVER$CAPTAIN" in
-            *[!0-9]*) exit 1 ;;
-          esac
-          case "$ALLIANCE" in
-            *[!0-9_]*) exit 1 ;;
-          esac
-          if [ "$STATE" != 775 ] && { [ -z "$APPROVER" ] || [ -z "$CAPTAIN" ] || [ -z "$ALLIANCE" ]; }; then
-            exit 1
-          fi
-          roles=()
-          if [ "$STATE" != 775 ]; then
-            roles=(-f state="$STATE" -f approver="$APPROVER" -f captain="$CAPTAIN" -f alliance="$ALLIANCE")
-          fi
-          morning=$(jq -r '.inputs.morning // "false"' "$GITHUB_EVENT_PATH")
           main() {
             cd src
-            restart=""
-            for i in $(seq 1 240); do
-              busy=$(gh run list -R "$GITHUB_REPOSITORY" -w vip-alliance-gift-cycle.yml -L 5 --json status -q '[.[] | select(.status != "completed")] | length')
-              if [ "$busy" = "0" ]; then break; fi
-              if [ "$i" = 1 ]; then :; fi
-              restart=1
-              sleep 10
-            done
-            names=$(node -e "Promise.all([import('./scripts/core/_readme.mjs'),import('./scripts/core/_kinds.mjs')]).then(([{readAccounts},{KIND}])=>{console.log((readAccounts()[process.argv[1]]||[]).filter((a)=>(a.home||a.kind===KIND.VMS)&&(a.note||'').includes('VIP')).map((a)=>a.gameUid).join(','))})" "$STATE")
-            node scripts/ci/vip/shield.mjs "$names" || true
-            node scripts/ci/vip/vip_unlock.mjs "$names" || true
-            if [ "$morning" = "true" ] || [ "$(TZ=JST-9 date +%H)" -lt 12 ]; then
-              node scripts/ci/vip/vip_store.mjs "$names" || true
-              node scripts/ci/officer/use_skill.mjs "$names" || true
-              node scripts/ci/grow-army/train_army.mjs "$names" --zombie-only || true
-              node scripts/ci/vip/vip_boost.mjs "$names" --train-zombie || true
-              node scripts/ci/grow-army/train_army.mjs "$names" --zombie-only || true
-                for id in $(node -e "import('./scripts/core/_readme.mjs').then(({readAccounts})=>{console.log([...new Set((readAccounts()[process.argv[1]]||[]).map((a)=>a.home).filter(Boolean))].sort().join(' '))})" "$STATE"); do
-                  unlocked=$(node -e "import('./scripts/core/_readme.mjs').then(({readAccounts})=>{console.log((readAccounts()[process.argv[1]]||[]).filter((a)=>a.home===process.argv[2]&&(a.note||'').includes('VIP')&&a.vipStore===1).map((a)=>a.gameUid).join(','))})" "$STATE" "$id")
-                  read -r approver approver_name < <(node -e "Promise.all([import('./scripts/core/_state.mjs'),import('./scripts/core/_readme.mjs')]).then(([{allianceById},{readAccounts}])=>{const id=allianceById(process.argv[1])['承認']||'';console.log(id,(Object.values(readAccounts()).flat().find((a)=>a.gameUid===id)||{}).name||'')})" "$id")
-                  if [ -n "$unlocked" ]; then
-                    unlocked=$(node scripts/ci/vip/vip_send.mjs "$unlocked" --check | tee -a /dev/stderr | sed -n 's/^送れる //p')
-                  fi
-                  for part in "$(echo "$unlocked" | cut -d, -f1-56)" "$(echo "$unlocked" | cut -d, -f57- -s)"; do
-                    if [ -z "$part" ] || [ -z "$approver" ]; then continue; fi
-                    node scripts/ci/alliance/leave_alliance.mjs "$part" || true
-                    node scripts/ci/alliance/join_alliance.mjs "$part" || true
-                    node scripts/ci/vip/vip_send.mjs "$part" || true
-                    node scripts/ci/alliance/leave_alliance.mjs "$part" || true
-                    node scripts/ci/alliance/join_alliance.mjs "$part" --leader="$approver" || true
-                  done
-                  node scripts/ci/vip/vip_alliance_rank.mjs --state="$STATE" --alliance="$id" || true
-                done
-              restart=1
-            else
-              node scripts/ci/grow-army/train_army.mjs "$names" --zombie-only || true
-            fi
-            node scripts/ci/vip/diamond_shield_read.mjs "$names" --state="$STATE" || true
-            node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の vip-tms でダイヤを読み、accounts.json を更新する'))"
+            node scripts/ci/workflow/vip-alliance-daily.mjs
           }
           . .github/scripts/logged.sh
           start_logged main

@@ -48,25 +48,13 @@ jobs:
           case "$kind" in
             "" | *[!a-z,-]*) exit 1 ;;
           esac
-          case "$STATE" in
-            *[!0-9]*) exit 1 ;;
-          esac
           main() {
             cd src
-            node scripts/ci/core-hunt/core_hunt.mjs --kind="$kind" --state="$STATE" --supply
+            node scripts/ci/workflow/core-hunt.mjs run
           }
           . .github/scripts/logged.sh
           start_logged main "${kind//,/-}"
-          code=$CODE
-          if [ $code -eq 3 ]; then
-            echo "timeout=1" >> "$GITHUB_ENV"
-            code=0
-          fi
-          if [ $code -eq 2 ]; then
-            echo "dropped=1" >> "$GITHUB_ENV"
-            code=0
-          fi
-          exit $code
+          exit "$CODE"
 
       - if: env.timeout == '1'
         run: exit 0
@@ -96,26 +84,18 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout: |
+            scripts/core
+            scripts/ci/workflow
+
       - env:
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT || github.token }}
           STATE: ${{ inputs.state || '775' }}
-        run: |
-          kinds=$(jq -r '.inputs.kinds // "[\"core-hunt\"]"' "$GITHUB_EVENT_PATH")
-          n=""
-          for i in 1 2 3 4 5; do
-            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '[.jobs[].steps[] | select((.name == "Run exit 0" and .conclusion == "success") or (.name == "Run :" and .conclusion == "success"))] | length') && break
-            n=""
-            sleep 30
-          done
-          if [ -z "$n" ]; then
-            exit 1
-          fi
-          if [ "$n" -gt 0 ]; then
-            for i in 1 2 3 4 5; do
-              if gh workflow run core-hunt.yml -R "$GITHUB_REPOSITORY" -f kinds="$kinds" -f state="$STATE"; then
-                exit 0
-              fi
-              sleep 30
-            done
-            exit 1
-          fi
+        run: node src/scripts/ci/workflow/core-hunt.mjs next

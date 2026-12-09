@@ -49,50 +49,9 @@ jobs:
           STATE: ${{ inputs.state || '775' }}
           STORE: ${{ inputs.store }}
         run: |
-          case "$STATE" in
-            *[!0-9]*) exit 1 ;;
-          esac
-          case "$STORE" in
-            *[!0-9]*) exit 1 ;;
-          esac
-          store="$STORE"
-          if [ -z "$store" ] && [ "$STATE" = 775 ]; then
-            store=988923000775
-          fi
-          names=$(jq -r '.inputs.names // ""' "$GITHUB_EVENT_PATH")
-          morning=$(jq -r '.inputs.morning // "false"' "$GITHUB_EVENT_PATH")
-          only_zombie=$(jq -r '.inputs.only_send_lv10_zombie // "false"' "$GITHUB_EVENT_PATH")
-          send_opt=""
-          if [ "$only_zombie" = "true" ]; then
-            send_opt="--only-send-lv10-zombie"
-          fi
-          case "$names" in
-            *[!0-9,]*) exit 1 ;;
-          esac
           main() {
             cd src
-            if [ -z "$names" ]; then
-              names=$(node -e "Promise.all([import('./scripts/core/_readme.mjs'),import('./scripts/core/_kinds.mjs')]).then(([{readAccounts},{KIND}])=>{console.log((readAccounts()[process.argv[1]]||[]).filter((a)=>a.kind===KIND.AUTO&&a.note==='VIP').map((a)=>a.gameUid).join(','))})" "$STATE")
-            fi
-            node scripts/ci/vip/shield.mjs "$names" || true
-            node scripts/ci/vip/vip_unlock.mjs "$names" || true
-            if [ "$morning" = "true" ] || [ "$(TZ=JST-9 date +%H)" -lt 12 ]; then
-              node scripts/ci/vip/vip_store.mjs "$names" || true
-              if [ -n "$store" ]; then
-                node scripts/ci/vip/vip_store.mjs "$store" || true
-              fi
-              node scripts/ci/officer/use_skill.mjs "$names" || true
-              node scripts/ci/grow-army/train_army.mjs "$names" --zombie-only || true
-              node scripts/ci/vip/vip_boost.mjs "$names" --train-zombie || true
-              node scripts/ci/grow-army/train_army.mjs "$names" --zombie-only || true
-              if [ "$(TZ=JST-9 date +%F)" != "2026-10-18" ]; then
-                node scripts/ci/vip/vip_send.mjs "$names" $send_opt || true
-              fi
-            else
-              node scripts/ci/grow-army/train_army.mjs "$names" --zombie-only || true
-            fi
-            node scripts/ci/vip/diamond_shield_read.mjs "$names" --state="$STATE" || true
-            node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の vip でダイヤを読み、accounts.json を更新する'))"
+            node scripts/ci/workflow/vip-daily.mjs
           }
           . .github/scripts/logged.sh
           start_logged main
