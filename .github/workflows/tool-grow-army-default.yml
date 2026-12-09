@@ -46,7 +46,6 @@ jobs:
           delay=$(jq -r '.inputs.delay_minutes // "0"' "$GITHUB_EVENT_PATH")
           [[ "$delay" =~ ^[0-9]+$ ]] && [ "$delay" -le 330 ] || exit 1
           main() {
-            echo "$delay 分待ってから GROW_ARMY を $value にする"
             sleep $((delay * 60))
             cd src
             git pull --rebase

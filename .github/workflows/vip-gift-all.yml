@@ -68,12 +68,10 @@ jobs:
           main() {
             busy=$(gh run list -R "$GITHUB_REPOSITORY" -w account-setup.yml -L 5 --json status -q '[.[] | select(.status != "completed")] | length')
             if [ "$busy" != "0" ]; then
-              echo "account-setup.yml が動いているので贈らない。止めてから実行してください"
               exit 1
             fi
             busy=$(gh run list -R "$GITHUB_REPOSITORY" -w account-grow-gift-soldier.yml -L 5 --json status -q '[.[] | select(.status != "completed")] | length')
             if [ "$busy" != "0" ]; then
-              echo "account-grow-gift-soldier.yml が動いているので贈らない。止めてから実行してください"
               exit 1
             fi
             cd src
@@ -81,7 +79,7 @@ jobs:
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の vip-gift-all で accounts.json を更新する'))"
             if [ "$code" = 0 ] && [ "$leftover" = "true" ]; then
-              gh workflow run vip-gift-all.yml -R "$GITHUB_REPOSITORY" -f leftover=true -f count="$count" -f parallel="$parallel" && echo "次の vip-gift-all.yml を起動した"
+              gh workflow run vip-gift-all.yml -R "$GITHUB_REPOSITORY" -f leftover=true -f count="$count" -f parallel="$parallel" && :
             fi
             exit $code
           }

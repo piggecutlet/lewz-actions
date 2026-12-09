@@ -86,7 +86,6 @@ jobs:
               timeout $((end - SECONDS)) node scripts/ci/attack/attack.mjs "$names" --target="$target" --go $extra
               code=$?
               [ $code -eq 3 ] || break
-              echo "攻撃されたが都市の攻撃を続ける"
             done
             if [ "$STAY" != "true" ]; then
               rest="$names"

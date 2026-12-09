@@ -87,7 +87,6 @@ jobs:
                 return 0
               elif [ "$rc" = "6" ]; then
                 gh workflow run account-lab-science.yml -R "$GITHUB_REPOSITORY" -f name="$name" -f node="$node" -f dry_run="$dry" -f instant="$instant" -f repeat="$repeat" -f goods="$goods" -f goods_num="$goods_num" -f diamonds="$diamonds" || return 1
-                echo "4 時間 30 分を超えたので、次の run へ引き継ぐ"
                 return 0
               elif [ "$rc" = "4" ]; then
                 buy=$((buy + 1))

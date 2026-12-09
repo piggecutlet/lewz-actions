@@ -48,7 +48,7 @@ jobs:
               case $? in
                 0) ;;
                 10)
-                  gh workflow run account-mail-delete-second.yml -R "$GITHUB_REPOSITORY" -f uid="$target" -f start_at="$start_at" && echo "次の account-mail-delete-second.yml を起動した（start_at $start_at）"
+                  gh workflow run account-mail-delete-second.yml -R "$GITHUB_REPOSITORY" -f uid="$target" -f start_at="$start_at" && :
                   exit $?
                   ;;
                 *) exit 1 ;;

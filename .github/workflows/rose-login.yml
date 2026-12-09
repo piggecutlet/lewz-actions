@@ -80,7 +80,7 @@ jobs:
                 10) next="$start_at" ;;
                 *) exit 1 ;;
               esac
-              gh workflow run rose-login.yml -R "$GITHUB_REPOSITORY" -f receivers="$receivers" -f deadline="$deadline" -f parallel="$PARALLEL" -f senders="$SENDERS" -f sample="$SAMPLE" -f start_at="$next" && echo "次の rose-login.yml を起動した（start_at ${next:-なし}）"
+              gh workflow run rose-login.yml -R "$GITHUB_REPOSITORY" -f receivers="$receivers" -f deadline="$deadline" -f parallel="$PARALLEL" -f senders="$SENDERS" -f sample="$SAMPLE" -f start_at="$next" && :
               exit $?
             fi
             node --max-old-space-size=8192 scripts/ci/rose/purple_rose.mjs "$receivers" "$SENDERS" $mode --deadline="$deadline" --parallel="$PARALLEL"

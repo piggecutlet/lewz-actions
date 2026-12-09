@@ -78,7 +78,6 @@ jobs:
             for p in ${parts//,/ }; do
               while true; do
                 if [ "$n" -ge "$max" ]; then
-                  echo "融合の上限 $max 回に届いたので止める"
                   return 0
                 fi
                 rc=0
@@ -87,7 +86,6 @@ jobs:
                   n=$((n + 1))
                 elif [ "$rc" = "10" ]; then
                   n=$((n + 1))
-                  echo "部位 $p の赤を引いた（融合 $n 回目）"
                   break
                 elif [ "$rc" = "6" ]; then
                   make_one 1001410 || return $?

@@ -82,7 +82,6 @@ jobs:
                 if [ "$SECONDS" -gt 16800 ]; then
                   rest=$(IFS=,; echo "${list[*]:$idx}")
                   gh workflow run account-weapon-science.yml -R "$GITHUB_REPOSITORY" -f name="$name" -f node="$rest" -f dry_run="$dry" -f instant="$instant" -f repeat="$repeat" -f goods="$goods" -f goods_num="$goods_num" || return 1
-                  echo "4 時間 40 分を超えたので、残り $rest を次の run へ引き継ぐ"
                   return 0
                 fi
                 rc=0

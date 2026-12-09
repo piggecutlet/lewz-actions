@@ -53,7 +53,7 @@ jobs:
               case $? in
                 0) tries=13 ;;
                 10)
-                  gh workflow run account-hero-kill.yml -R "$GITHUB_REPOSITORY" -f name="$name" -f target="$target" -f hero_id="$hero" -f start_at="$start_at" && echo "次の account-hero-kill.yml を起動した（start_at $start_at）"
+                  gh workflow run account-hero-kill.yml -R "$GITHUB_REPOSITORY" -f name="$name" -f target="$target" -f hero_id="$hero" -f start_at="$start_at" && :
                   exit $?
                   ;;
                 *) exit 1 ;;

@@ -46,7 +46,7 @@ jobs:
               case $? in
                 0) ;;
                 10)
-                  gh workflow run discord-latest.yml -R "$GITHUB_REPOSITORY" -f channel="$CHANNEL" -f start_at="$start_at" && echo "次の discord-latest.yml を起動した（start_at $start_at）"
+                  gh workflow run discord-latest.yml -R "$GITHUB_REPOSITORY" -f channel="$CHANNEL" -f start_at="$start_at" && :
                   exit $?
                   ;;
                 *) exit 1 ;;
@@ -63,7 +63,7 @@ jobs:
               done
             fi
             next=$(date -u -d '+1 day' +%Y-%m-%dT%H:%M:%SZ)
-            gh workflow run discord-latest.yml -R "$GITHUB_REPOSITORY" -f channel="$CHANNEL" -f start_at="$next" && echo "次の discord-latest.yml を起動した（start_at $next）" || code=1
+            gh workflow run discord-latest.yml -R "$GITHUB_REPOSITORY" -f channel="$CHANNEL" -f start_at="$next" && : || code=1
             exit $code
           }
           . .github/scripts/logged.sh

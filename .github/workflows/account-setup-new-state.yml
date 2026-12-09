@@ -51,7 +51,7 @@ jobs:
         run: |
           set +e
           (
-            pkill -TERM -f 'scripts/(core|ci)/' && echo "まだ動いていた node を止めた"
+            pkill -TERM -f 'scripts/(core|ci)/' && :
             for i in $(seq 1 30); do
               pgrep -f 'scripts/(core|ci)/' > /dev/null || break
               sleep 1

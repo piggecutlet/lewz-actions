@@ -42,7 +42,7 @@ jobs:
               case $? in
                 0) ;;
                 10)
-                  gh workflow run gold-box-daily.yml -R "$GITHUB_REPOSITORY" -f start_at="$start_at" && echo "同じ start_at で次の gold-box-daily.yml を起動した"
+                  gh workflow run gold-box-daily.yml -R "$GITHUB_REPOSITORY" -f start_at="$start_at" && :
                   exit $?
                   ;;
                 *) exit 1 ;;
@@ -56,7 +56,7 @@ jobs:
             else
               next=$(TZ=Asia/Tokyo date -d tomorrow +%Y-%m-%dT04:00:00+09:00)
             fi
-            gh workflow run gold-box-daily.yml -R "$GITHUB_REPOSITORY" -f start_at="$next" && echo "次の gold-box-daily.yml を起動した（start_at $next）"
+            gh workflow run gold-box-daily.yml -R "$GITHUB_REPOSITORY" -f start_at="$next" && :
             exit $code
           }
           . .github/scripts/logged.sh

@@ -56,7 +56,7 @@ jobs:
               node scripts/ci/gift/gift_presents.mjs "$who" "$count"
               code=$?
             else
-              leave || { echo "抜けられない"; exit 1; }
+              leave || { exit 1; }
               node scripts/ci/alliance/join_alliance.mjs "$who" || exit 1
               node scripts/ci/gift/gift_presents.mjs "$who" "$count"
               code=$?

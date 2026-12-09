@@ -98,7 +98,6 @@ jobs:
             cd src
             me=$(gh run view "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" --json createdAt -q .createdAt)
             while [ "$(gh run list -R "$GITHUB_REPOSITORY" -w account-grow-gift-soldier.yml -s in_progress --json createdAt -q "[.[] | select(.createdAt < \"$me\")] | length")" != 0 ]; do
-              echo "account-grow-gift-soldier.yml が終わるまで待つ"
               sleep 60
             done
             node scripts/ci/grow-army/grow_army.mjs "$names" $flag --leave --parallel=60 ${rose:+"--rose=$rose"} $DELETE_ACCOUNT $DOUBLE_ADVANCED --state="$STATE"

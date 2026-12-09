@@ -64,7 +64,6 @@ jobs:
             *[!0-9_]*) exit 1 ;;
           esac
           if [ "$STATE" != 775 ] && { [ -z "$APPROVER" ] || [ -z "$CAPTAIN" ] || [ -z "$ALLIANCE" ]; }; then
-            echo "州 $STATE では approver / captain / alliance を入れてください"
             exit 1
           fi
           roles=()
@@ -78,7 +77,7 @@ jobs:
             for i in $(seq 1 240); do
               busy=$(gh run list -R "$GITHUB_REPOSITORY" -w vip-alliance-gift-cycle.yml -L 5 --json status -q '[.[] | select(.status != "completed")] | length')
               if [ "$busy" = "0" ]; then break; fi
-              if [ "$i" = 1 ]; then echo "vip-alliance-gift-cycle.yml の周が終わるまで待つ"; fi
+              if [ "$i" = 1 ]; then :; fi
               restart=1
               sleep 10
             done
@@ -97,7 +96,6 @@ jobs:
                   if [ -n "$unlocked" ]; then
                     unlocked=$(node scripts/ci/vip/vip_send.mjs "$unlocked" --check | tee -a /dev/stderr | sed -n 's/^送れる //p')
                   fi
-                  echo "$id の解禁済みの VIP を 775_001 へ入れて贈る（承認役 $approver_name）"
                   for part in "$(echo "$unlocked" | cut -d, -f1-56)" "$(echo "$unlocked" | cut -d, -f57- -s)"; do
                     if [ -z "$part" ] || [ -z "$approver" ]; then continue; fi
                     node scripts/ci/alliance/leave_alliance.mjs "$part" || true

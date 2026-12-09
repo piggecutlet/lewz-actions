@@ -61,14 +61,12 @@ jobs:
                 id=$(gh run list -R "$R" -w "$w" -L 1 --json databaseId -q '.[0].databaseId')
                 ;;
             esac
-            echo "$w を起動した: $id" >&2
             echo "$id"
           }
           wait_run() {
             while [ "$(gh run view "$1" -R "$R" --json status -q .status)" != completed ]; do
               if [ $(( $(date +%s) - START )) -gt 18000 ]; then
                 dispatch account-gift-soldier-chain.yml -f wait="$1" -f stage="$2" -f to="$TO" -f alliance="$ALLIANCE" -f shield_before="$SHIELD" >/dev/null
-                echo "5 時間たったので次の run に引き継いだ"
                 return 1
               fi
               sleep 60
@@ -88,7 +86,7 @@ jobs:
                 WAIT=$(gift false)
                 STAGE=vehicle
               else
-                echo "車両の確認用の run が $CONC なので、車両は贈らない"
+                :
               fi
             fi
             if [ "$STAGE" = vehicle ]; then
