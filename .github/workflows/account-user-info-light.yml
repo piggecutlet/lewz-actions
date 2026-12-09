@@ -29,7 +29,7 @@ jobs:
             /scripts/ci/
             /scripts/scratch/*.json
             /scripts/scratch/user_info_light/
-            /web_local/savedata/
+            /web_local/data/
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
