@@ -6,6 +6,9 @@ on:
       kick_all:
         type: boolean
         default: false
+      state:
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -33,12 +36,16 @@ jobs:
           KICK_ALL: ${{ inputs.kick_all && '--kick-all' || '' }}
         run: |
           name=$(jq -r .inputs.name "$GITHUB_EVENT_PATH")
+          state=$(jq -r '.inputs.state // ""' "$GITHUB_EVENT_PATH")
           case "$name" in
             "" | *[!0-9]*) exit 1 ;;
           esac
+          case "$state" in
+            *[!0-9]*) exit 1 ;;
+          esac
           main() {
             cd src
-            node scripts/ci/alliance/al_dismiss.mjs "$name" $KICK_ALL
+            node scripts/ci/alliance/al_dismiss.mjs "$name" $KICK_ALL ${state:+--state=$state}
             code=$?
             git add web_local/data/alliances.json
             if ! git diff --cached --quiet -- web_local/data/alliances.json; then
