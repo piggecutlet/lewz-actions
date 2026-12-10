@@ -1,0 +1,53 @@
+on:
+  workflow_dispatch:
+    inputs:
+      state:
+        required: true
+      repeat:
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /api/
+            /scripts/core/
+            /scripts/ci/
+            /web_local/data/
+
+      - env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+          STATE: ${{ inputs.state }}
+          REPEAT: ${{ inputs.repeat }}
+        run: |
+          case "$STATE" in
+            "" | *[!0-9]*) exit 1 ;;
+          esac
+          case "$REPEAT" in
+            "" | *[!0-9]*) exit 1 ;;
+          esac
+          main() {
+            cd src
+            node scripts/ci/setup/new_account.mjs --repeat="$REPEAT" --state="$STATE" --log
+          }
+          . .github/scripts/logged.sh
+          start_logged main
+
+      - if: always() && env.LOG != ''
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          . .github/scripts/logged.sh
+          finish_logged
