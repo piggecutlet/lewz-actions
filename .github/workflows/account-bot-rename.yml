@@ -10,6 +10,9 @@ on:
       chapter_info:
         type: boolean
         default: false
+      chapter_get:
+        type: boolean
+        default: false
       dry_run:
         type: boolean
         default: true
@@ -41,6 +44,7 @@ jobs:
           LOG_KEY: ${{ secrets.LOG_KEY }}
           DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
           CHAPTER: ${{ inputs.chapter_info && '--chapter-info' || '' }}
+          CHAPTER_GET: ${{ inputs.chapter_get && '--chapter-get' || '' }}
         run: |
           states=$(jq -r '.inputs.states // ""' "$GITHUB_EVENT_PATH")
           case "$states" in
@@ -52,7 +56,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/account/bot_rename.mjs ${states:+--states=$states} ${limit:+--limit=$limit} $DRY $CHAPTER
+            node scripts/ci/account/bot_rename.mjs ${states:+--states=$states} ${limit:+--limit=$limit} $DRY $CHAPTER $CHAPTER_GET
           }
           . .github/scripts/logged.sh
           start_logged main
