@@ -33,6 +33,7 @@ jobs:
         run: |
           uid=$(jq -r .inputs.uid "$GITHUB_EVENT_PATH")
           case "$uid" in
+            all) ;;
             "" | *[!0-9]*) exit 1 ;;
           esac
           main() {
