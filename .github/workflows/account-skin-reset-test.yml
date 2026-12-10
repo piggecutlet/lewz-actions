@@ -40,7 +40,7 @@ jobs:
           case "$uid" in
             "" | *[!0-9]*) exit 1 ;;
           esac
-          id=$(jq -r .inputs.id "$GITHUB_EVENT_PATH")
+          id=$(jq -r '.inputs.id // ""' "$GITHUB_EVENT_PATH")
           case "$id" in
             *[!0-9]*) exit 1 ;;
           esac
