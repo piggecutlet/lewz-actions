@@ -8,6 +8,8 @@ on:
         default: dry
       kind:
         default: ""
+      id:
+        default: ""
 
 permissions:
   contents: write
@@ -38,8 +40,12 @@ jobs:
           case "$uid" in
             "" | *[!0-9]*) exit 1 ;;
           esac
+          id=$(jq -r .inputs.id "$GITHUB_EVENT_PATH")
+          case "$id" in
+            *[!0-9]*) exit 1 ;;
+          esac
           case "$mode" in
-            dry | apply) ;;
+            dry | apply | equip) ;;
             *) exit 1 ;;
           esac
           case "$kind" in
@@ -47,7 +53,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/skin/skin_reset_test.mjs "$uid" "$mode" "$kind"
+            node scripts/ci/skin/skin_reset_test.mjs "$uid" "$mode" "$kind" "$id"
           }
           . .github/scripts/logged.sh
           start_logged main
