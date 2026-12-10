@@ -6,6 +6,9 @@ on:
       force:
         type: boolean
         default: false
+      state:
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -33,12 +36,16 @@ jobs:
         run: |
           names=$(jq -r .inputs.names "$GITHUB_EVENT_PATH")
           force=$(jq -r '.inputs.force // "false"' "$GITHUB_EVENT_PATH")
+          state=$(jq -r '.inputs.state // ""' "$GITHUB_EVENT_PATH")
           case "$names" in
             "" | *[!0-9,]*) exit 1 ;;
           esac
+          case "$state" in
+            *[!0-9]*) exit 1 ;;
+          esac
           main() {
             cd src
-            if [ "$force" = "true" ]; then node scripts/ci/alliance/leave_alliance.mjs "$names" --force; else node scripts/ci/alliance/leave_alliance.mjs "$names"; fi
+            if [ "$force" = "true" ]; then node scripts/ci/alliance/leave_alliance.mjs "$names" --force ${state:+--state=$state}; else node scripts/ci/alliance/leave_alliance.mjs "$names" ${state:+--state=$state}; fi
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI で同盟を脱退させ、accounts.json を更新する'))"
             exit $code
