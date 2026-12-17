@@ -1,5 +1,12 @@
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        required: false
+        default: ""
+      version_code:
+        required: false
+        default: ""
 
 concurrency:
   group: tool-resources-update
@@ -31,7 +38,17 @@ jobs:
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
+          APP_VERSION: ${{ inputs.version }}
+          VERSION_CODE: ${{ inputs.version_code }}
         run: |
+          case "$APP_VERSION" in
+            "" | [0-9]*.[0-9]*.[0-9]*) ;;
+            *) exit 1 ;;
+          esac
+          case "$VERSION_CODE" in
+            "" | [0-9]*) ;;
+            *) exit 1 ;;
+          esac
           main() {
             cd src
             node scripts/ci/version/update_resources.mjs || return 1
