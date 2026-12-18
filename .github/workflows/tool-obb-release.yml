@@ -21,6 +21,7 @@ jobs:
           source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /githooks/
             /scripts/core/
             /scripts/ci/workflow/
 
