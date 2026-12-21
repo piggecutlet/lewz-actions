@@ -3,6 +3,8 @@ on:
     inputs:
       login:
         required: true
+      state:
+        required: false
 
 permissions:
   contents: write
@@ -29,12 +31,16 @@ jobs:
           LOG_KEY: ${{ secrets.LOG_KEY }}
         run: |
           login=$(jq -r .inputs.login "$GITHUB_EVENT_PATH")
+          state=$(jq -r '.inputs.state // ""' "$GITHUB_EVENT_PATH")
           case "$login" in
             "" | *[!0-9]*) exit 1 ;;
           esac
+          case "$state" in
+            *[!0-9]*) exit 1 ;;
+          esac
           main() {
             cd src
-            node scripts/ci/server/server_list.mjs "$login" || exit 1
+            node scripts/ci/server/server_list.mjs "$login" "$state" || exit 1
             git add --sparse scripts/core/server_list.json scripts/core/server_list.js
             if ! git diff --cached --quiet; then
               git commit -m "chore: CI で州一覧を取り直す"
