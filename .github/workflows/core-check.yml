@@ -5,6 +5,8 @@ on:
         default: sng,core-hunt,cnl
       state:
         default: "775"
+      name:
+        default: ""
 
 permissions:
   contents: write
@@ -37,9 +39,13 @@ jobs:
           case "$kind" in
             "" | *[!a-z,-]*) exit 1 ;;
           esac
+          name=$(jq -r '.inputs.name // ""' "$GITHUB_EVENT_PATH")
+          case "$name" in
+            *[!0-9,]*) exit 1 ;;
+          esac
           main() {
             cd src
-            node scripts/ci/core-hunt/core_check.mjs --kind="$kind" --state="$STATE"
+            node scripts/ci/core-hunt/core_check.mjs "$name" --kind="$kind" --state="$STATE"
           }
           . .github/scripts/logged.sh
           start_logged main
