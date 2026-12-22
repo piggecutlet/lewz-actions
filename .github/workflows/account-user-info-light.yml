@@ -36,6 +36,7 @@ jobs:
             /scripts/scratch/*.json
             /scripts/scratch/user_info_light/
             /web_local/data/
+            /web/scripts/skins-data.js
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
