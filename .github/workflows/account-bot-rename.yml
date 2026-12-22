@@ -7,6 +7,12 @@ on:
       limit:
         required: false
         default: ""
+      uid:
+        required: false
+        default: ""
+      names:
+        required: false
+        default: ""
       chapter_info:
         type: boolean
         default: false
@@ -54,9 +60,21 @@ jobs:
           case "$limit" in
             *[!0-9]*) exit 1 ;;
           esac
+          uid=$(jq -r '.inputs.uid // ""' "$GITHUB_EVENT_PATH")
+          case "$uid" in
+            *[!0-9]*) exit 1 ;;
+          esac
+          names=$(jq -r '.inputs.names // ""' "$GITHUB_EVENT_PATH")
+          case "$names" in
+            *[!A-Za-z0-9,]*) exit 1 ;;
+          esac
+          case "$uid:$names" in
+            : | ?*:?*) ;;
+            *) exit 1 ;;
+          esac
           main() {
             cd src
-            node scripts/ci/account/bot_rename.mjs ${states:+--states=$states} ${limit:+--limit=$limit} $DRY $CHAPTER $CHAPTER_GET
+            node scripts/ci/account/bot_rename.mjs ${states:+--states=$states} ${limit:+--limit=$limit} ${uid:+--uid=$uid} ${names:+--names=$names} $DRY $CHAPTER $CHAPTER_GET
           }
           . .github/scripts/logged.sh
           start_logged main
