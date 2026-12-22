@@ -35,6 +35,7 @@ jobs:
           squad=$(jq -r '.inputs.squad // ""' "$GITHUB_EVENT_PATH")
           case "$state" in
             manual) target=--manual ;;
+            all) target=--all ;;
             "" | *[!0-9]*) exit 1 ;;
             *) target=--state=$state ;;
           esac
