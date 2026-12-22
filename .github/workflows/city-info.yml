@@ -30,6 +30,7 @@ jobs:
             /scripts/core/
             /scripts/ci/
             /web_local/data/
+            /web/scripts/cities-data.js
             /decompile/resources/WarZDoc/config/database.local.xml
             /decompile/resources/WarZDoc/config/text_ja.ini
             /decompile/resources/WarZDoc/config/totalwar.xml
