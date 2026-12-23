@@ -7,6 +7,9 @@ on:
       limit:
         required: false
         default: ""
+      start:
+        required: false
+        default: ""
       dry_run:
         type: boolean
         default: true
@@ -37,6 +40,7 @@ jobs:
       - timeout-minutes: 345
         env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
+          GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
           DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
         run: |
           states=$(jq -r '.inputs.states // ""' "$GITHUB_EVENT_PATH")
@@ -47,9 +51,13 @@ jobs:
           case "$limit" in
             *[!0-9]*) exit 1 ;;
           esac
+          start=$(jq -r '.inputs.start // ""' "$GITHUB_EVENT_PATH")
+          case "$start" in
+            *[!0-9]*) exit 1 ;;
+          esac
           main() {
             cd src
-            node --max-old-space-size=8192 scripts/ci/vip/bot_vip_buy.mjs ${states:+--states=$states} ${limit:+--limit=$limit} $DRY
+            node --max-old-space-size=8192 scripts/ci/vip/bot_vip_buy.mjs ${states:+--states=$states} ${limit:+--limit=$limit} ${start:+--start=$start} $DRY
           }
           . .github/scripts/logged.sh
           start_logged main
