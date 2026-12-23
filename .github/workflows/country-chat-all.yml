@@ -20,6 +20,7 @@ jobs:
           source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /scripts/core/_chatServer.mjs
             /scripts/core/_miniws.mjs
             /scripts/core/server_list.json
             /scripts/ci/chat/country_chat_all.mjs
