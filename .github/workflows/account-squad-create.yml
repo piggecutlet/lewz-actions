@@ -5,6 +5,8 @@ on:
         required: true
       squad:
         default: ""
+      form_only:
+        default: ""
 
 permissions:
   contents: write
@@ -33,6 +35,7 @@ jobs:
         run: |
           state=$(jq -r .inputs.state "$GITHUB_EVENT_PATH")
           squad=$(jq -r '.inputs.squad // ""' "$GITHUB_EVENT_PATH")
+          form_only=$(jq -r '.inputs.form_only // ""' "$GITHUB_EVENT_PATH")
           case "$state" in
             manual) target=--manual ;;
             all) target=--all ;;
@@ -42,9 +45,14 @@ jobs:
           case "$squad" in
             *[!0-9]*) exit 1 ;;
           esac
+          case "$form_only" in
+            "") form= ;;
+            true) form=--form-only ;;
+            *) exit 1 ;;
+          esac
           main() {
             cd src
-            node scripts/ci/team/squad_create.mjs $target ${squad:+--squad=$squad}
+            node scripts/ci/team/squad_create.mjs $target ${squad:+--squad=$squad} $form
           }
           . .github/scripts/logged.sh
           start_logged main
