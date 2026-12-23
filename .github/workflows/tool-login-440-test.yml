@@ -25,14 +25,13 @@ jobs:
             /scripts/core/
             /scripts/ci/
             /web_local/data/
-            /scripts/scratch/login_xmlversion_test.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
         run: |
           main() {
             cd src
-            node scripts/scratch/login_xmlversion_test.mjs
+            node scripts/ci/version/login_440_test.mjs
           }
           . .github/scripts/logged.sh
           start_logged main
