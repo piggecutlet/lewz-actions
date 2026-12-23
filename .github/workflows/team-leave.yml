@@ -23,7 +23,6 @@ jobs:
             /api/
             /scripts/core/
             /scripts/ci/
-            /scripts/scratch/team_leave.mjs
             /web_local/data/
 
       - env:
@@ -35,7 +34,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/scratch/team_leave.mjs "$names"
+            node scripts/ci/team/team_leave.mjs "$names"
           }
           . .github/scripts/logged.sh
           start_logged main
