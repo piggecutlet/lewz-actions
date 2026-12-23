@@ -29,6 +29,9 @@ jobs:
           main() {
             set -e
             gh workflow run schedule-state.yml -R "$GITHUB_REPOSITORY" -f state="$STATE"
+            if [ "$(TZ=Asia/Tokyo date +%H)" = "09" ]; then
+              gh workflow run account-squad-login-receive.yml -R "$GITHUB_REPOSITORY" -f state=all
+            fi
           }
           . .github/scripts/logged.sh
           start_logged main
