@@ -32,7 +32,7 @@ jobs:
             /scripts/ci/
             /web_local/data/
             /scripts/ci/skip/collect-state-players.txt
-            /scripts/scratch/state_players/
+            /scripts/data/state_players/
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}

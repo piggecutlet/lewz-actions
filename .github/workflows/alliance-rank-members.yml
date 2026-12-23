@@ -24,12 +24,12 @@ jobs:
             /scripts/core/
             /scripts/ci/
             /web_local/data/
-            /scripts/scratch/alliance_rank_all.json
-            /scripts/scratch/country_members_lowest_power.json
-            /scripts/scratch/alliance_rank_members.json
-            /scripts/scratch/country_members_last_online.json
-            /scripts/scratch/world_owners_*.json
-            /scripts/scratch/world_alliance_check_*.json
+            /scripts/data/alliance_rank_all.json
+            /scripts/data/country_members_lowest_power.json
+            /scripts/data/alliance_rank_members.json
+            /scripts/data/country_members_last_online.json
+            /scripts/data/world_owners_*.json
+            /scripts/data/world_alliance_check_*.json
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}

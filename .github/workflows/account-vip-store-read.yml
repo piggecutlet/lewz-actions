@@ -2,7 +2,7 @@ on:
   workflow_dispatch:
     inputs:
       file:
-        default: "scripts/scratch/a.json"
+        default: "scripts/data/a.json"
 
 concurrency:
   group: account-vip-store-read
@@ -29,8 +29,8 @@ jobs:
             /scripts/ci/
             /scripts/ci/skip/
             /web_local/data/
-            /scripts/scratch/a.json
-            /scripts/scratch/b.json
+            /scripts/data/a.json
+            /scripts/data/b.json
             /decompile/resources/ja/ja_ilocalize_base.json
             /decompile/resources/WarZDoc/config/database.activity.xml
 

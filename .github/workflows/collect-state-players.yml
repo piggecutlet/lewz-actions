@@ -30,8 +30,8 @@ jobs:
             /scripts/ci/
             /web_local/data/
             /scripts/ci/skip/collect-state-players.txt
-            /scripts/scratch/alliance_rank_all.json
-            /scripts/scratch/state_players/
+            /scripts/data/alliance_rank_all.json
+            /scripts/data/state_players/
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}

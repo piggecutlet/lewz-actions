@@ -37,7 +37,7 @@ jobs:
             /scripts/core/
             /scripts/ci/
             /web_local/data/
-            /scripts/scratch/world_owners_*.json
+            /scripts/data/world_owners_*.json
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}

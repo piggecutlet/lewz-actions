@@ -33,8 +33,8 @@ jobs:
             /scripts/core/
             /scripts/vercel/
             /scripts/ci/
-            /scripts/scratch/*.json
-            /scripts/scratch/user_info_light/
+            /scripts/data/*.json
+            /scripts/data/user_info_light/
             /web_local/data/
             /web/scripts/skins-data.js
 
@@ -45,8 +45,8 @@ jobs:
           login=$(jq -r .inputs.login "$GITHUB_EVENT_PATH")
           state=$(jq -r '.inputs.state // ""' "$GITHUB_EVENT_PATH")
           case "$login" in
-            scripts/scratch/*/* | *..*) exit 1 ;;
-            scripts/scratch/*.json) ;;
+            scripts/data/*/* | *..*) exit 1 ;;
+            scripts/data/*.json) ;;
             bot | manual) ;;
             "" | *[!0-9,]*) exit 1 ;;
           esac

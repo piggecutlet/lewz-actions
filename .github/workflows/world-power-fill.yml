@@ -27,9 +27,9 @@ jobs:
             /scripts/core/
             /scripts/ci/
             /web_local/data/
-            /scripts/scratch/country_members_last_online.json
-            /scripts/scratch/world_owners_*.json
-            /scripts/scratch/world_alliance_check_*.json
+            /scripts/data/country_members_last_online.json
+            /scripts/data/world_owners_*.json
+            /scripts/data/world_alliance_check_*.json
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
