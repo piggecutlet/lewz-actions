@@ -28,6 +28,9 @@ jobs:
           esac
           main() {
             set -e
+            if false; then
+              gh workflow run schedule-state.yml -R "$GITHUB_REPOSITORY" -f state="$STATE"
+            fi
             if [ "$(TZ=Asia/Tokyo date +%H)" = "09" ]; then
               gh workflow run account-squad-login-receive.yml -R "$GITHUB_REPOSITORY" -f state=all
             fi
