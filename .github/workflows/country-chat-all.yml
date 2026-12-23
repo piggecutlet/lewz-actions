@@ -21,6 +21,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/core/_chatServer.mjs
+            /scripts/core/_dataFiles.mjs
             /scripts/core/_miniws.mjs
             /scripts/core/server_list.json
             /scripts/ci/chat/country_chat_all.mjs

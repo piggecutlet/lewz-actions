@@ -22,6 +22,7 @@ jobs:
           sparse-checkout: |
             /scripts/ci/server/host_probe.mjs
             /scripts/core/server_list.json
+            /scripts/core/_dataFiles.mjs
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
