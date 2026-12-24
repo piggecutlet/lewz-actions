@@ -6,6 +6,9 @@ on:
       claim:
         type: boolean
         default: false
+      progress:
+        type: boolean
+        default: false
 
 concurrency:
   group: free-reward-probe
@@ -37,10 +40,11 @@ jobs:
         run: |
           game_uid=$(jq -r .inputs.game_uid "$GITHUB_EVENT_PATH")
           claim=$(jq -r .inputs.claim "$GITHUB_EVENT_PATH")
+          progress=$(jq -r .inputs.progress "$GITHUB_EVENT_PATH")
           [[ "$game_uid" =~ ^[0-9]+$ ]] || exit 1
           main() {
             cd src
-            node scripts/ci/account/free_reward_probe.mjs "$game_uid" "$claim"
+            node scripts/ci/account/free_reward_probe.mjs "$game_uid" "$claim" "$progress"
           }
           . .github/scripts/logged.sh
           start_logged main
