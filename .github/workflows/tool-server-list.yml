@@ -45,6 +45,7 @@ jobs:
             [ ! -f scripts/core/desert_period.json ] || git add --sparse scripts/core/desert_period.json
             if ! git diff --cached --quiet; then
               git commit -m "chore: CI で州一覧を取り直す"
+              git checkout -- web_local/data
               for i in 1 2 3 4 5; do
                 git pull --rebase && git push && break
                 sleep $((RANDOM % 20 + 5))
