@@ -49,3 +49,8 @@ jobs:
         run: |
           . .github/scripts/logged.sh
           finish_logged
+
+      - if: success() && inputs.state == 'all'
+        env:
+          GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
+        run: gh workflow run account-bot-vip-buy.yml -R "$GITHUB_REPOSITORY" -f dry_run=false
