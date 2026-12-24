@@ -30,6 +30,7 @@ jobs:
             set -e
             if [ "$(TZ=Asia/Tokyo date +%H)" = "09" ]; then
               gh workflow run schedule-state-all.yml -R "$GITHUB_REPOSITORY"
+              gh workflow run tool-server-list.yml -R "$GITHUB_REPOSITORY"
             fi
           }
           . .github/scripts/logged.sh
