@@ -27,7 +27,7 @@ jobs:
             /scripts/data/alliance_rank_all.json
             /scripts/data/country_members_last_online.json
             /scripts/data/oasis_movers.json
-            /scripts/data/world_owners_*.json
+            /scripts/data/world_owners/
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
