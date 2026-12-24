@@ -1,0 +1,34 @@
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - env:
+          GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          main() {
+            set -e
+            gh workflow run account-squad-login-receive.yml -R "$GITHUB_REPOSITORY" -f state=all
+          }
+          . .github/scripts/logged.sh
+          start_logged main
+
+      - if: always() && env.LOG != ''
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          . .github/scripts/logged.sh
+          finish_logged
