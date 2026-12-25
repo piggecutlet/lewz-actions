@@ -6,6 +6,9 @@ on:
       go:
         type: boolean
         default: false
+      rest:
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -35,13 +38,16 @@ jobs:
           LOG_KEY: ${{ secrets.LOG_KEY }}
           UIDS: ${{ inputs.uids }}
           GO: ${{ inputs.go }}
+          REST: ${{ inputs.rest }}
         run: |
           case "$UIDS" in
             "" | *[!0-9,]*) exit 1 ;;
           esac
           main() {
             cd src
-            if [ "$GO" = true ]; then
+            if [ "$GO" = true ] && [ "$REST" = true ]; then
+              node scripts/ci/attack/desert_shield_test.mjs "$UIDS" --go --rest
+            elif [ "$GO" = true ]; then
               node scripts/ci/attack/desert_shield_test.mjs "$UIDS" --go
             else
               node scripts/ci/attack/desert_shield_test.mjs "$UIDS"
