@@ -1,0 +1,61 @@
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        default: '["0/5","1/5","2/5","3/5","4/5"]'
+      limit:
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: account-bot-desert-zone
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /api/
+            /scripts/core/
+            /scripts/ci/
+            /web_local/data/
+
+      - env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+          SHARD: ${{ matrix.shard }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          case "$SHARD" in
+            [0-9]/[0-9]) ;;
+            *) exit 1 ;;
+          esac
+          case "$LIMIT" in
+            *[!0-9]*) exit 1 ;;
+          esac
+          main() {
+            cd src
+            node scripts/ci/account/bot_desert_zone.mjs "--shard=$SHARD" ${LIMIT:+--limit=$LIMIT}
+          }
+          . .github/scripts/logged.sh
+          start_logged main "${SHARD//\//-}"
+
+      - if: always() && env.LOG != ''
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          . .github/scripts/logged.sh
+          finish_logged
