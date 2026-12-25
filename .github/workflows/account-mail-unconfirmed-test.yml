@@ -2,13 +2,17 @@ on:
   workflow_dispatch:
     inputs:
       uid:
-        required: true
+        required: false
+        default: ""
       cancel:
         type: boolean
         default: false
       confirm:
         type: boolean
         default: false
+      shared:
+        required: false
+        default: ""
 
 concurrency:
   group: mail-bind-test
@@ -39,9 +43,14 @@ jobs:
           UID: ${{ inputs.uid }}
           CANCEL: ${{ inputs.cancel }}
           CONFIRM: ${{ inputs.confirm }}
+          SHARED: ${{ inputs.shared }}
         run: |
           main() {
             cd src
+            if [ -n "$SHARED" ]; then
+              node scripts/ci/mail/mail_unconfirmed_test.mjs --shared="$SHARED"
+              return $?
+            fi
             opt=""
             if [ "$CANCEL" = "true" ]; then
               opt="--cancel"
