@@ -35,6 +35,7 @@ jobs:
             /scripts/ci/
             /web_local/data/
             /decompile/resources/ja/ja_ilocalize_base.json
+            /decompile/resources/WarZDoc/config/database.activity.xml
             /decompile/resources/WarZDoc/config/database.local.xml
 
       - timeout-minutes: 345
