@@ -1,11 +1,15 @@
 on:
   workflow_dispatch:
     inputs:
-      uid:
+      login:
         required: true
       type:
-        required: true
+        required: false
+        default: ""
       state:
+        required: false
+        default: ""
+      shard:
         required: false
         default: ""
 
@@ -28,27 +32,35 @@ jobs:
             /api/
             /scripts/core/
             /scripts/ci/
+            /scripts/data/*.json
             /web_local/data/
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
         run: |
-          uid=$(jq -r .inputs.uid "$GITHUB_EVENT_PATH")
-          case "$uid" in
+          login=$(jq -r .inputs.login "$GITHUB_EVENT_PATH")
+          case "$login" in
+            scripts/data/*/* | *..*) exit 1 ;;
+            bot | scripts/data/*.json) ;;
             "" | *[!0-9]*) exit 1 ;;
           esac
-          type=$(jq -r .inputs.type "$GITHUB_EVENT_PATH")
+          type=$(jq -r '.inputs.type // ""' "$GITHUB_EVENT_PATH")
           case "$type" in
-            1 | 2 | 4 | 6 | 7 | 8 | 9 | 10) ;;
+            "" | 1 | 2 | 4 | 6 | 7 | 8 | 9 | 10) ;;
             *) exit 1 ;;
           esac
           state=$(jq -r '.inputs.state // ""' "$GITHUB_EVENT_PATH")
           case "$state" in
             *[!0-9]*) exit 1 ;;
           esac
+          shard=$(jq -r '.inputs.shard // ""' "$GITHUB_EVENT_PATH")
+          case "$shard" in
+            "" | [0-9]/[0-9]*) ;;
+            *) exit 1 ;;
+          esac
           main() {
             cd src
-            node scripts/ci/account/bind_cancel.mjs "$uid" "$type" ${state:+--state=$state}
+            node scripts/ci/account/bind_cancel.mjs "$login" ${type:+$type} ${state:+--state=$state} ${shard:+--shard=$shard}
             exit $?
           }
           . .github/scripts/logged.sh
