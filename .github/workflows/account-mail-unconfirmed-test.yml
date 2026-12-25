@@ -10,6 +10,9 @@ on:
       confirm:
         type: boolean
         default: false
+      place:
+        type: boolean
+        default: false
       shared:
         required: false
         default: ""
@@ -43,6 +46,7 @@ jobs:
           UID: ${{ inputs.uid }}
           CANCEL: ${{ inputs.cancel }}
           CONFIRM: ${{ inputs.confirm }}
+          PLACE: ${{ inputs.place }}
           SHARED: ${{ inputs.shared }}
         run: |
           main() {
@@ -56,6 +60,8 @@ jobs:
               opt="--cancel"
             elif [ "$CONFIRM" = "true" ]; then
               opt="--confirm"
+            elif [ "$PLACE" = "true" ]; then
+              opt="--place"
             fi
             node scripts/ci/mail/mail_unconfirmed_test.mjs --uid="$UID" $opt
           }
