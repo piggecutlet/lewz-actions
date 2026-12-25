@@ -6,6 +6,9 @@ on:
       cancel:
         type: boolean
         default: false
+      confirm:
+        type: boolean
+        default: false
 
 concurrency:
   group: mail-bind-test
@@ -35,12 +38,15 @@ jobs:
           LOG_KEY: ${{ secrets.LOG_KEY }}
           UID: ${{ inputs.uid }}
           CANCEL: ${{ inputs.cancel }}
+          CONFIRM: ${{ inputs.confirm }}
         run: |
           main() {
             cd src
             opt=""
             if [ "$CANCEL" = "true" ]; then
               opt="--cancel"
+            elif [ "$CONFIRM" = "true" ]; then
+              opt="--confirm"
             fi
             node scripts/ci/mail/mail_unconfirmed_test.mjs --uid="$UID" $opt
           }
