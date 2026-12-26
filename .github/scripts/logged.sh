@@ -28,6 +28,12 @@ start_logged() {
 }
 
 finish_logged() {
+  if [ -f src/scripts/core/_ci.mjs ] && [ -f src/web_local/data/accounts.json ]; then
+    (
+      cd src
+      timeout 120 node -e "import('./scripts/core/_ci.mjs').then((m) => m.pushLogins())"
+    ) >> "$LOG" 2>&1 || true
+  fi
   openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:LOG_KEY -in "$LOG" -out "${LOG%.log}"
   rm "$LOG"
   git add logs
