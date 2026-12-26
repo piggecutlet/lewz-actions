@@ -35,7 +35,7 @@ start_logged() {
 }
 
 finish_logged() {
-  if [ -f src/scripts/core/_ci.mjs ] && [ -f src/web_local/data/accounts.json ]; then
+  if [ -f src/scripts/core/_ci.mjs ]; then
     (
       cd src
       timeout 180 node -e "import('./scripts/core/_ci.mjs').then((m) => m.finishRun())"
