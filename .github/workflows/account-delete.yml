@@ -58,7 +58,9 @@ jobs:
             cd src
             if [ "$ROUND" = "1 回目" ]; then
               if [ "$MOVE" != false ]; then
-                node scripts/ci/move/leave_random_move.mjs "$names" || exit 1
+                node scripts/ci/move/leave_random_move.mjs "$names"
+                left=$?
+                [ $left -eq 0 ] || [ $left -eq 2 ] || exit 1
               fi
               node scripts/ci/delete/delete_account_ci.mjs --first "$names"
               code=$?

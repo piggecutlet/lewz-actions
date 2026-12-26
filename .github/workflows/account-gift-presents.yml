@@ -3,9 +3,10 @@ on:
     inputs:
       name:
         required: true
+      to:
+        required: true
       count:
-        required: false
-        default: "10"
+        required: true
       stay:
         type: boolean
         default: false
@@ -36,7 +37,11 @@ jobs:
           STAY: ${{ inputs.stay }}
         run: |
           who=$(jq -r .inputs.name "$GITHUB_EVENT_PATH")
-          count=$(jq -r '.inputs.count // "10"' "$GITHUB_EVENT_PATH")
+          to=$(jq -r .inputs.to "$GITHUB_EVENT_PATH")
+          count=$(jq -r .inputs.count "$GITHUB_EVENT_PATH")
+          case "$to" in
+            "" | *[!0-9]*) exit 1 ;;
+          esac
           case "$who" in
             "" | *[!0-9]*) exit 1 ;;
           esac
@@ -53,12 +58,12 @@ jobs:
               return 1
             }
             if [ "$STAY" = "true" ]; then
-              node scripts/ci/gift/gift_presents.mjs "$who" "$count"
+              node scripts/ci/gift/gift_presents.mjs "$who" "$count" --to="$to"
               code=$?
             else
               leave || { exit 1; }
               node scripts/ci/alliance/join_alliance.mjs "$who" || exit 1
-              node scripts/ci/gift/gift_presents.mjs "$who" "$count"
+              node scripts/ci/gift/gift_presents.mjs "$who" "$count" --to="$to"
               code=$?
               leave || code=1
             fi

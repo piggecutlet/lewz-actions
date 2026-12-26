@@ -46,17 +46,9 @@ jobs:
             if [ -n "$target" ]; then
               node scripts/ci/move/retreat_city.mjs "$names" "$target"
             fi
-            rest="$names"
-            code=0
-            for i in 1 2 3 4 5 6 7 8 9 10; do
-              out=$(node scripts/ci/move/leave_random_move.mjs "$rest") || code=1
-              echo "$out"
-              rest=$(echo "$out" | sed -n 's/^流し直す //p')
-              [ -z "$rest" ] && break
-              sleep 60
-            done
-            [ -z "$rest" ] || code=1
-            if [ "$DELETE_ACCOUNT" = "true" ] && [ $code -eq 0 ]; then
+            node scripts/ci/move/leave_random_move.mjs "$names"
+            code=$?
+            if [ "$DELETE_ACCOUNT" = "true" ] && { [ $code -eq 0 ] || [ $code -eq 2 ]; }; then
               node scripts/ci/delete/delete_account_ci.mjs --first "$names" || code=1
             fi
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の脱退とランダム移転で accounts.json を更新する'))"
