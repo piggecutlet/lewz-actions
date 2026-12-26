@@ -35,27 +35,9 @@ jobs:
           LOG_KEY: ${{ secrets.LOG_KEY }}
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
         run: |
-          target=$(jq -r .inputs.uid "$GITHUB_EVENT_PATH")
-          start_at=$(jq -r '.inputs.start_at // ""' "$GITHUB_EVENT_PATH")
-          case "$target" in
-            "" | *[!0-9]*) exit 1 ;;
-          esac
-          [[ "$start_at" =~ ^[0-9T:+-]*$ ]] || exit 1
           main() {
             cd src
-            if [ -n "$start_at" ]; then
-              node scripts/ci/tool/wait_until.mjs "$start_at"
-              case $? in
-                0) ;;
-                10)
-                  gh workflow run account-mail-delete-second.yml -R "$GITHUB_REPOSITORY" -f uid="$target" -f start_at="$start_at" && :
-                  exit $?
-                  ;;
-                *) exit 1 ;;
-              esac
-            fi
-            node scripts/ci/delete/delete_account_ci.mjs "$target"
-            exit $?
+            node scripts/ci/workflow/account-mail-delete-second.mjs
           }
           . .github/scripts/logged.sh
           start_logged main

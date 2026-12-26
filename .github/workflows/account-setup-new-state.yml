@@ -51,14 +51,8 @@ jobs:
         run: |
           set +e
           (
-            pkill -TERM -f 'scripts/(core|ci)/' && :
-            for i in $(seq 1 30); do
-              pgrep -f 'scripts/(core|ci)/' > /dev/null || break
-              sleep 1
-            done
-            pkill -KILL -f 'scripts/(core|ci)/'
             cd src
-            node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の /account-setup-new-state で accounts.json を更新する'))"
+            node -e "Promise.all([import('./scripts/core/_workflow.mjs'),import('./scripts/core/_ci.mjs')]).then(async ([w,c])=>{await w.stopScripts();c.pushAccounts('chore: CI の /account-setup-new-state で accounts.json を更新する')})"
           ) >> "$LOG" 2>&1
           set -e
           . .github/scripts/logged.sh

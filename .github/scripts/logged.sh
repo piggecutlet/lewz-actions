@@ -7,6 +7,8 @@ start_logged() {
   LOG="logs/$(TZ=Asia/Tokyo date +%Y/%m/%d/%H%M%S)_${wf}${suffix}_${GITHUB_RUN_ID}.log"
   mkdir -p "$(dirname "$LOG")"
   echo "LOG=$LOG" >> "$GITHUB_ENV"
+  export RUN_STARTED_AT
+  RUN_STARTED_AT=$(date +%s)
   set +e
   ( "$fn" ) >> "$LOG" 2>&1 &
   local pid=$!
@@ -31,7 +33,7 @@ finish_logged() {
   if [ -f src/scripts/core/_ci.mjs ] && [ -f src/web_local/data/accounts.json ]; then
     (
       cd src
-      timeout 120 node -e "import('./scripts/core/_ci.mjs').then((m) => m.pushLogins())"
+      timeout 180 node -e "import('./scripts/core/_ci.mjs').then((m) => m.finishRun())"
     ) >> "$LOG" 2>&1 || true
   fi
   openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:LOG_KEY -in "$LOG" -out "${LOG%.log}"

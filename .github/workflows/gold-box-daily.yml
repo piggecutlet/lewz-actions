@@ -35,31 +35,9 @@ jobs:
           LOG_KEY: ${{ secrets.LOG_KEY }}
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
         run: |
-          start_at=$(jq -r '.inputs.start_at // ""' "$GITHUB_EVENT_PATH")
-          [[ "$start_at" =~ ^[0-9T:+-]*$ ]] || exit 1
           main() {
             cd src
-            if [ -n "$start_at" ]; then
-              node scripts/ci/tool/wait_until.mjs "$start_at"
-              case $? in
-                0) ;;
-                10)
-                  gh workflow run gold-box-daily.yml -R "$GITHUB_REPOSITORY" -f start_at="$start_at" && :
-                  exit $?
-                  ;;
-                *) exit 1 ;;
-              esac
-            fi
-            node --max-old-space-size=8192 scripts/ci/gold-box/gold_box.mjs manual deleted
-            code=$?
-            node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の gold-box-daily で accounts.json を更新する'))"
-            if [ "$(TZ=Asia/Tokyo date +%H)" -lt 4 ]; then
-              next=$(TZ=Asia/Tokyo date +%Y-%m-%dT04:00:00+09:00)
-            else
-              next=$(TZ=Asia/Tokyo date -d tomorrow +%Y-%m-%dT04:00:00+09:00)
-            fi
-            gh workflow run gold-box-daily.yml -R "$GITHUB_REPOSITORY" -f start_at="$next" && :
-            exit $code
+            node scripts/ci/workflow/gold-box-daily.mjs
           }
           . .github/scripts/logged.sh
           start_logged main
