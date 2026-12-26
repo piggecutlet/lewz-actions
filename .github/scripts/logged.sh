@@ -9,6 +9,7 @@ start_logged() {
   echo "LOG=$LOG" >> "$GITHUB_ENV"
   export RUN_STARTED_AT
   RUN_STARTED_AT=$(date +%s)
+  echo "RUN_STARTED_AT=$RUN_STARTED_AT" >> "$GITHUB_ENV"
   set +e
   ( "$fn" ) >> "$LOG" 2>&1 &
   local pid=$!
@@ -16,10 +17,10 @@ start_logged() {
   while kill -0 "$pid" 2>/dev/null; do
     sleep 10
     n=$((n + 1))
-    if [ $((n % ${LOG_EVERY:-30})) -eq 0 ]; then
+    if [ "$n" -eq 6 ] || [ $((n % ${LOG_EVERY:-30})) -eq 0 ]; then
       echo
       echo "----- $(TZ=Asia/Tokyo date +%H:%M:%S) -----"
-      tail -n 30 "$LOG" | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:LOG_KEY | base64 -w 1000
+      { grep -aE '[0-9]+ / [0-9]+ [^ ]+$' "$LOG" | tail -n 1; tail -n 30 "$LOG"; } | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:LOG_KEY | base64 -w 1000
       echo
     fi
   done
