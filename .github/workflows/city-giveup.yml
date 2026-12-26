@@ -7,7 +7,7 @@ on:
         default: ""
 
 concurrency:
-  group: city-giveup-${{ inputs.name }}
+  group: city-giveup-${{ inputs.name }}-${{ inputs.start_at }}
   cancel-in-progress: false
 
 permissions:

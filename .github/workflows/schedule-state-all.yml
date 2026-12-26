@@ -1,6 +1,10 @@
 on:
   workflow_dispatch:
 
+concurrency:
+  group: schedule-state-all
+  cancel-in-progress: false
+
 permissions:
   contents: write
   actions: write

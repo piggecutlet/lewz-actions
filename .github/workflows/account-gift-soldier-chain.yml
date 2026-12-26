@@ -16,6 +16,10 @@ on:
       shield_before:
         default: ""
 
+concurrency:
+  group: gift-soldier-chain-${{ inputs.alliance }}-${{ inputs.to }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
   actions: write

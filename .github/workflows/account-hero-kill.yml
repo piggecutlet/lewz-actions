@@ -11,7 +11,7 @@ on:
         default: ""
 
 concurrency:
-  group: hero-kill-${{ inputs.name }}
+  group: hero-kill-${{ inputs.name }}-${{ inputs.target }}-${{ inputs.start_at }}
   cancel-in-progress: false
 
 permissions:

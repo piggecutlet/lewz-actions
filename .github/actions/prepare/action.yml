@@ -43,6 +43,7 @@ runs:
         sparse-checkout: |
           ${{ inputs.sparse-checkout }}
           scripts/api
+          scripts/core
 
     - if: inputs.sparse-checkout != ''
       uses: actions/setup-node@v7

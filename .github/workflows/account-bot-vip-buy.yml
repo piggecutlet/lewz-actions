@@ -15,7 +15,7 @@ on:
         default: true
 
 concurrency:
-  group: bot-vip-buy-${{ inputs.states }}
+  group: bot-vip-buy-${{ inputs.dry_run && github.run_id || inputs.states || 'all' }}
   cancel-in-progress: false
 
 permissions:

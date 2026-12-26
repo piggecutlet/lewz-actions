@@ -7,6 +7,10 @@ on:
         type: boolean
         default: true
 
+concurrency:
+  group: christmas-turntable-${{ inputs.dry_run && github.run_id || inputs.login }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 

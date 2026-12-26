@@ -6,6 +6,10 @@ on:
       state:
         required: false
 
+concurrency:
+  group: tool-server-list
+  cancel-in-progress: false
+
 permissions:
   contents: write
 

@@ -4,6 +4,10 @@ on:
       state:
         required: true
 
+concurrency:
+  group: squad-login-receive-${{ inputs.state }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
