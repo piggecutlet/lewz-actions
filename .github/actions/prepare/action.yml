@@ -40,7 +40,9 @@ runs:
         path: src
         fetch-depth: ${{ inputs.fetch-depth }}
         sparse-checkout-cone-mode: ${{ inputs.sparse-checkout-cone-mode }}
-        sparse-checkout: ${{ inputs.sparse-checkout }}
+        sparse-checkout: |
+          ${{ inputs.sparse-checkout }}
+          scripts/api
 
     - if: inputs.sparse-checkout != ''
       uses: actions/setup-node@v7
