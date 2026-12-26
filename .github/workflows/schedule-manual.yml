@@ -1,9 +1,6 @@
 on:
   workflow_dispatch:
     inputs:
-      slot:
-        required: false
-        default: ""
       dry_run:
         type: boolean
         default: true
@@ -42,11 +39,10 @@ jobs:
           LOG_KEY: ${{ secrets.LOG_KEY }}
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
           DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
-          SLOT: ${{ inputs.slot }}
         run: |
           main() {
             cd src
-            node scripts/ci/daily/manual_daily.mjs --slot="$SLOT" $DRY
+            node scripts/ci/daily/manual_daily.mjs $DRY
           }
           . .github/scripts/logged.sh
           start_logged main

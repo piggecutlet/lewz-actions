@@ -53,10 +53,3 @@ jobs:
         run: |
           . .github/scripts/logged.sh
           finish_logged
-
-      - if: success() && inputs.state == 'all'
-        env:
-          GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
-        run: |
-          cd src
-          node -e "import('./scripts/core/_workflow.mjs').then((m) => process.exit(m.startWorkflow('account-bot-vip-buy.yml', { dry_run: false }) ? 0 : 1))"
