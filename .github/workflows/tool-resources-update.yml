@@ -55,7 +55,7 @@ jobs:
             git add --sparse decompile/resources
             if ! git diff --cached --quiet; then
               git commit -q -m "chore: CI で decompile/resources を最新にする"
-              node -e "import('./scripts/core/_ci.mjs').then((m) => m.pushLogins())"
+              node -e "import('./scripts/core/_ci.mjs').then((m) => process.exit(m.pushLogins() ? 0 : 1))" || return 1
             fi
             git log -1 --format="commit %H"
             mkdir -p "$RUNNER_TEMP/artifact"

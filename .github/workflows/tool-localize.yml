@@ -39,10 +39,7 @@ jobs:
             done
             if ! git diff --cached --quiet; then
               git commit -m "chore: CI で翻訳ファイルを取り直す（$languages）"
-              for i in 1 2 3 4 5; do
-                git pull --rebase && git push && break
-                sleep $((RANDOM % 20 + 5))
-              done
+              node -e "import('./scripts/core/_ci.mjs').then((m) => process.exit(m.pushLogins() ? 0 : 1))" || exit 1
             fi
           }
           . .github/scripts/logged.sh

@@ -49,7 +49,7 @@ jobs:
             [ ! -f scripts/core/desert_period.json ] || git add --sparse scripts/core/desert_period.json
             if ! git diff --cached --quiet; then
               git commit -m "chore: CI で州一覧を取り直す"
-              node -e "import('./scripts/core/_ci.mjs').then((m) => m.pushLogins())"
+              node -e "import('./scripts/core/_ci.mjs').then((m) => process.exit(m.pushLogins() ? 0 : 1))" || exit 1
             fi
           }
           . .github/scripts/logged.sh

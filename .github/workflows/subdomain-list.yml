@@ -31,10 +31,7 @@ jobs:
             node scripts/ci/server/subdomain_list.mjs
             git add scripts/data/subdomain_list.json
             git diff --cached --quiet || git commit -m "chore: CI の subdomain-list でサブドメイン一覧を更新する"
-            for i in 1 2 3; do
-              git pull --rebase && git push && break
-              sleep 5
-            done
+            node -e "import('./scripts/core/_ci.mjs').then((m) => process.exit(m.pushLogins() ? 0 : 1))" || exit 1
           }
           . .github/scripts/logged.sh
           start_logged main
