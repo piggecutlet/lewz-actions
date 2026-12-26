@@ -44,7 +44,6 @@ jobs:
           opts=""
           [ "$DRY_RUN" = true ] && opts="--dry-run"
           main() {
-            [ "$DRY_RUN" = true ] || gh workflow run tool-rerun-next.yml -R "$GITHUB_REPOSITORY" -f run="$GITHUB_RUN_ID" -f workflow=new-state-watch.yml
             cd src
             node scripts/ci/server/new_state_watch.mjs --state="$STATE" $opts
           }

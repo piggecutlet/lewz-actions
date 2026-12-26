@@ -39,11 +39,7 @@ jobs:
             git add web_local/data/alliances.json
             if ! git diff --cached --quiet; then
               git commit -m "chore: CI で同盟の順位（alliances.json）を更新する"
-              git checkout -- web_local/data
-              for i in 1 2 3 4 5; do
-                git pull --rebase && git push && break
-                sleep $((RANDOM % 20 + 5))
-              done
+              node -e "import('./scripts/core/_ci.mjs').then((m) => m.pushLogins())"
             fi
             exit $code
           }

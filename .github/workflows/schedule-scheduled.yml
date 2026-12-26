@@ -17,21 +17,20 @@ jobs:
       - uses: ./.github/actions/prepare
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout: |
+            scripts/core
+            scripts/ci/workflow
 
       - env:
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
           LOG_KEY: ${{ secrets.LOG_KEY }}
           STATE: ${{ inputs.state || '775' }}
         run: |
-          case "$STATE" in
-            *[!0-9]*) exit 1 ;;
-          esac
           main() {
-            set -e
-            if [ "$(TZ=Asia/Tokyo date +%H)" = "09" ]; then
-              gh workflow run schedule-state-all.yml -R "$GITHUB_REPOSITORY"
-              gh workflow run tool-server-list.yml -R "$GITHUB_REPOSITORY"
-            fi
+            cd src
+            node scripts/ci/workflow/schedule-scheduled.mjs
           }
           . .github/scripts/logged.sh
           start_logged main

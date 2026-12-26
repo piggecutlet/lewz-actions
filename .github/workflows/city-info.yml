@@ -57,10 +57,7 @@ jobs:
             git add web_local/data/cities.json
             if ! git diff --cached --quiet; then
               git commit -m "chore: CI で都市の表（cities.json）を更新する"
-              for i in 1 2 3 4 5; do
-                git pull --rebase && git push && break
-                sleep $((RANDOM % 20 + 5))
-              done
+              node -e "import('./scripts/core/_ci.mjs').then((m) => m.pushLogins())"
             fi
             exit $code
           }

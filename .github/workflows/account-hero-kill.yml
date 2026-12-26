@@ -10,6 +10,10 @@ on:
       start_at:
         default: ""
 
+concurrency:
+  group: hero-kill-${{ inputs.name }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 

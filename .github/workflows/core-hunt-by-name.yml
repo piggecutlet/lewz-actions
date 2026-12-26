@@ -21,6 +21,8 @@ on:
         default: false
       daily:
         default: ""
+      start_at:
+        default: ""
 
 concurrency:
   group: core-hunt-by-name-${{ inputs.name }}
@@ -35,6 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       left: ${{ steps.hunt.outputs.left }}
+      resume: ${{ steps.hunt.outputs.resume }}
     steps:
       - uses: actions/checkout@v7
 
@@ -51,6 +54,7 @@ jobs:
 
       - id: hunt
         env:
+          GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT || github.token }}
           LOG_KEY: ${{ secrets.LOG_KEY }}
         run: |
           main() {
@@ -92,4 +96,5 @@ jobs:
       - env:
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT || github.token }}
           LEFT: ${{ needs.run.outputs.left }}
+          RESUME: ${{ needs.run.outputs.resume }}
         run: node src/scripts/ci/workflow/core-hunt-by-name.mjs next

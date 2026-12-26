@@ -55,10 +55,7 @@ jobs:
             git add --sparse decompile/resources
             if ! git diff --cached --quiet; then
               git commit -q -m "chore: CI で decompile/resources を最新にする"
-              for i in 1 2 3 4 5; do
-                git pull --rebase --autostash && git push && break
-                sleep $((RANDOM % 20 + 5))
-              done
+              node -e "import('./scripts/core/_ci.mjs').then((m) => m.pushLogins())"
             fi
             git log -1 --format="commit %H"
             mkdir -p "$RUNNER_TEMP/artifact"

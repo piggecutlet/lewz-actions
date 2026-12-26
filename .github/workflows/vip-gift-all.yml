@@ -49,39 +49,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           LOG_KEY: ${{ secrets.LOG_KEY }}
         run: |
-          alliance=$(jq -r '.inputs.alliance // ""' "$GITHUB_EVENT_PATH")
-          count=$(jq -r '.inputs.count // ""' "$GITHUB_EVENT_PATH")
-          parallel=$(jq -r '.inputs.parallel // ""' "$GITHUB_EVENT_PATH")
-          leftover=$(jq -r '.inputs.leftover // "false"' "$GITHUB_EVENT_PATH")
-          case "$alliance" in
-            *[!0-9_,]*) exit 1 ;;
-          esac
-          case "$count$parallel" in
-            *[!0-9]*) exit 1 ;;
-          esac
-          opts=()
-          if [ -n "$alliance" ]; then opts+=("--alliance=$alliance"); fi
-          if [ -n "$count" ]; then opts+=("--count=$count"); fi
-          if [ "$(jq -r '.inputs.retry // "false"' "$GITHUB_EVENT_PATH")" = "true" ]; then opts+=("--retry"); fi
-          if [ "$leftover" = "true" ]; then opts+=("--leftover"); fi
-          if [ -n "$parallel" ]; then opts+=("--parallel=$parallel"); fi
           main() {
-            busy=$(gh run list -R "$GITHUB_REPOSITORY" -w account-setup.yml -L 5 --json status -q '[.[] | select(.status != "completed")] | length')
-            if [ "$busy" != "0" ]; then
-              exit 1
-            fi
-            busy=$(gh run list -R "$GITHUB_REPOSITORY" -w account-grow-gift-soldier.yml -L 5 --json status -q '[.[] | select(.status != "completed")] | length')
-            if [ "$busy" != "0" ]; then
-              exit 1
-            fi
             cd src
-            node scripts/ci/vip/vip_gift_all.mjs "${opts[@]}"
-            code=$?
-            node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の vip-gift-all で accounts.json を更新する'))"
-            if [ "$code" = 0 ] && [ "$leftover" = "true" ]; then
-              gh workflow run vip-gift-all.yml -R "$GITHUB_REPOSITORY" -f leftover=true -f count="$count" -f parallel="$parallel" && :
-            fi
-            exit $code
+            node scripts/ci/workflow/vip-gift-all.mjs
           }
           . .github/scripts/logged.sh
           start_logged main

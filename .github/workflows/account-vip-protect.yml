@@ -43,7 +43,6 @@ jobs:
             "" | *[!0-9]*) exit 1 ;;
           esac
           main() {
-            gh workflow run tool-rerun-next.yml -R "$GITHUB_REPOSITORY" -f run="$GITHUB_RUN_ID" -f workflow=account-vip-protect.yml
             cd src
             node scripts/ci/vip/vip_protect.mjs --due --state="$STATE"
             code=$?

@@ -11,8 +11,11 @@ start_logged() {
   RUN_STARTED_AT=$(date +%s)
   echo "RUN_STARTED_AT=$RUN_STARTED_AT" >> "$GITHUB_ENV"
   set +e
+  set -m
   ( "$fn" ) >> "$LOG" 2>&1 &
   local pid=$!
+  set +m
+  echo "RUN_PGID=$pid" >> "$GITHUB_ENV"
   local n=0
   while kill -0 "$pid" 2>/dev/null; do
     sleep 10
@@ -27,6 +30,7 @@ start_logged() {
   wait "$pid"
   CODE=$?
   echo "CODE=$CODE" >> "$GITHUB_ENV"
+  echo "RUN_CODE=$CODE" >> "$GITHUB_ENV"
   set -e
 }
 

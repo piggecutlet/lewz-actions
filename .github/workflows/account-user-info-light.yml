@@ -13,6 +13,10 @@ on:
         required: false
         default: ""
 
+concurrency:
+  group: user-info-light-${{ inputs.shard && format('{0}-{1}', inputs.login, inputs.shard) || github.run_id }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
