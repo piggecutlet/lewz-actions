@@ -1,0 +1,73 @@
+on:
+  workflow_dispatch:
+    inputs:
+      states:
+        required: false
+        default: ""
+      limit:
+        required: false
+        default: ""
+      start:
+        required: false
+        default: ""
+      dry_run:
+        type: boolean
+        default: true
+
+concurrency:
+  group: schedule-bot-${{ inputs.dry_run && github.run_id || inputs.states || 'all' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /api/
+            /scripts/core/
+            /scripts/vercel/
+            /scripts/ci/
+            /web_local/data/
+            /decompile/resources/ja/ja_ilocalize_base.json
+            /decompile/resources/WarZDoc/config/database.activity.xml
+            /decompile/resources/WarZDoc/config/database.local.xml
+
+      - timeout-minutes: 345
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+          GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+          STATES: ${{ inputs.states }}
+          LIMIT: ${{ inputs.limit }}
+          START: ${{ inputs.start }}
+        run: |
+          case "$STATES" in
+            *[!0-9,]*) exit 1 ;;
+          esac
+          case "$LIMIT$START" in
+            *[!0-9]*) exit 1 ;;
+          esac
+          main() {
+            cd src
+            node --max-old-space-size=8192 scripts/ci/daily/bot_daily.mjs --states="$STATES" --limit="$LIMIT" --start="$START" $DRY
+          }
+          . .github/scripts/logged.sh
+          start_logged main
+
+      - if: always() && env.LOG != ''
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          . .github/scripts/logged.sh
+          finish_logged

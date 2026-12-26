@@ -1,0 +1,59 @@
+on:
+  workflow_dispatch:
+    inputs:
+      slot:
+        required: false
+        default: ""
+      dry_run:
+        type: boolean
+        default: true
+
+concurrency:
+  group: schedule-manual
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/prepare
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source-repo: ${{ secrets.SOURCE_REPO }}
+          source-token: ${{ secrets.LEWZ_GITHUB_PAT }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /api/
+            /scripts/core/
+            /scripts/vercel/
+            /scripts/ci/
+            /web_local/data/
+            /decompile/resources/ja/ja_ilocalize_base.json
+            /decompile/resources/WarZDoc/config/database.activity.xml
+            /decompile/resources/WarZDoc/config/database.local.xml
+
+      - timeout-minutes: 120
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+          GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+          SLOT: ${{ inputs.slot }}
+        run: |
+          main() {
+            cd src
+            node scripts/ci/daily/manual_daily.mjs --slot="$SLOT" $DRY
+          }
+          . .github/scripts/logged.sh
+          start_logged main
+
+      - if: always() && env.LOG != ''
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          . .github/scripts/logged.sh
+          finish_logged
