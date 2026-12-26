@@ -29,7 +29,6 @@ jobs:
             /scripts/core/
             /scripts/ci/
             /web_local/data/
-            /scripts/ci/skip/collect-search-player.txt
             /scripts/data/search_player_empire0/
 
       - env:

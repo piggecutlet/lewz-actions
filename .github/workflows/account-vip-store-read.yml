@@ -27,7 +27,6 @@ jobs:
             /api/
             /scripts/core/
             /scripts/ci/
-            /scripts/ci/skip/
             /web_local/data/
             /scripts/data/a.json
             /scripts/data/b.json

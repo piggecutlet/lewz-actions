@@ -31,7 +31,6 @@ jobs:
             /scripts/core/
             /scripts/ci/
             /web_local/data/
-            /scripts/ci/skip/collect-state-players.txt
             /scripts/data/state_players/
 
       - env:

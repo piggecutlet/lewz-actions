@@ -30,7 +30,6 @@ jobs:
             /api/
             /scripts/core/
             /scripts/ci/
-            /scripts/ci/skip/
             /web_local/data/
 
       - timeout-minutes: 345
