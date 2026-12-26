@@ -4,7 +4,7 @@ on:
       started:
         required: true
       state:
-        default: "775"
+        required: true
       alliance:
         required: false
         default: ""
@@ -36,11 +36,11 @@ jobs:
           STARTED: ${{ inputs.started }}
           LOG_KEY: ${{ secrets.LOG_KEY }}
           VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
-          STATE: ${{ inputs.state || '775' }}
+          STATE: ${{ inputs.state }}
           ALLIANCE: ${{ inputs.alliance }}
         run: |
           case "$STATE" in
-            *[!0-9]*) exit 1 ;;
+            "" | *[!0-9]*) exit 1 ;;
           esac
           case "$ALLIANCE" in
             *[!0-9_]*) exit 1 ;;

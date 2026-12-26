@@ -3,8 +3,6 @@ on:
     inputs:
       names:
         required: true
-      state:
-        default: "775"
       buy_only:
         type: boolean
         default: false
@@ -32,18 +30,14 @@ jobs:
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
-          STATE: ${{ inputs.state || '775' }}
           BUY_ONLY: ${{ inputs.buy_only && '--buy-only' || '' }}
         run: |
-          case "$STATE" in
-            *[!0-9]*) exit 1 ;;
-          esac
           names=$(jq -r .inputs.names "$GITHUB_EVENT_PATH")
           case "$names" in
             "" | *[!0-9,]*) exit 1 ;;
           esac
           main() {
-            cd src && git config user.name "piggecutlet" && git config user.email "234113501+piggecutlet@users.noreply.github.com" && node scripts/ci/move/random_move_stay.mjs "$names" --state="$STATE" --ci $BUY_ONLY
+            cd src && git config user.name "piggecutlet" && git config user.email "234113501+piggecutlet@users.noreply.github.com" && node scripts/ci/move/random_move_stay.mjs "$names" --ci $BUY_ONLY
           }
           . .github/scripts/logged.sh
           start_logged main

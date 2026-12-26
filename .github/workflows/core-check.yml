@@ -4,7 +4,8 @@ on:
       kind:
         default: sng,core-hunt,cnl
       state:
-        default: "775"
+        required: false
+        default: ""
       name:
         default: ""
 
@@ -30,7 +31,7 @@ jobs:
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
-          STATE: ${{ inputs.state || '775' }}
+          STATE: ${{ inputs.state }}
         run: |
           case "$STATE" in
             *[!0-9]*) exit 1 ;;
@@ -45,7 +46,7 @@ jobs:
           esac
           main() {
             cd src
-            node scripts/ci/core-hunt/core_check.mjs "$name" --kind="$kind" --state="$STATE"
+            node scripts/ci/core-hunt/core_check.mjs "$name" --kind="$kind" ${STATE:+"--state=$STATE"}
           }
           . .github/scripts/logged.sh
           start_logged main

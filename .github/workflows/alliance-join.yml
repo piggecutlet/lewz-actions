@@ -4,7 +4,7 @@ on:
       names:
         required: true
       leader:
-        required: false
+        required: true
 
 permissions:
   contents: write
@@ -35,11 +35,11 @@ jobs:
           esac
           leader=$(jq -r '.inputs.leader // ""' "$GITHUB_EVENT_PATH")
           case "$leader" in
-            *[!0-9]*) exit 1 ;;
+            "" | *[!0-9]*) exit 1 ;;
           esac
           main() {
             cd src
-            node scripts/ci/alliance/join_alliance.mjs "$names" ${leader:+"--leader=$leader"}
+            node scripts/ci/alliance/join_alliance.mjs "$names" --leader="$leader"
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI で同盟へ加入させ、accounts.json を更新する'))"
             exit $code

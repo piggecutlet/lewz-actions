@@ -9,8 +9,7 @@ on:
           - Lv.10 車両
           - Lv.10 射手
       alliance:
-        required: false
-        default: ""
+        required: true
       to:
         required: false
         default: ""
@@ -21,7 +20,7 @@ on:
         required: false
         default: ""
       amount:
-        default: "10000000"
+        required: true
       shield_before:
         required: false
         default: ""
@@ -33,9 +32,9 @@ on:
         default: false
       dry_run:
         type: boolean
-        default: false
+        default: true
       state:
-        default: "775"
+        required: true
 
 concurrency:
   group: ${{ inputs.dry_run && format('gift-soldier-dry-{0}', github.run_id) || format('gift-soldier-send-{0}-{1}', inputs.state, inputs.alliance) }}
@@ -72,7 +71,7 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
           NO_KICK: ${{ inputs.no_kick && '--no-kick' || '' }}
           IGNORE_SHIELD: ${{ inputs.ignore_shield && '--ignore-shield' || '' }}
-          STATE: ${{ inputs.state || '775' }}
+          STATE: ${{ inputs.state }}
         run: |
           main() {
             cd src

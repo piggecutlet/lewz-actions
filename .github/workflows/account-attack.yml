@@ -19,9 +19,7 @@ on:
         default: false
       dry_run:
         type: boolean
-        default: false
-      state:
-        default: "775"
+        default: true
 
 permissions:
   contents: write
@@ -52,7 +50,6 @@ jobs:
           STAY: ${{ inputs.stay }}
           DRY_RUN: ${{ inputs.dry_run }}
           CASTLE: ${{ inputs.castle }}
-          STATE: ${{ inputs.state || '775' }}
         run: |
           main() {
             cd src

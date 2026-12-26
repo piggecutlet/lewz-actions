@@ -10,7 +10,7 @@ on:
         default: false
       dry_run:
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: write

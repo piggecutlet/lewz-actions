@@ -1,14 +1,18 @@
 on:
   workflow_dispatch:
     inputs:
+      round:
+        type: choice
+        required: true
+        options:
+          - 1 回目
+          - 2 回目
       names:
         required: false
         default: ""
       move:
         type: boolean
         default: true
-      state:
-        default: "775"
 
 concurrency:
   group: delete-account
@@ -39,25 +43,27 @@ jobs:
           LOG_KEY: ${{ secrets.LOG_KEY }}
           VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
           MOVE: ${{ inputs.move }}
-          STATE: ${{ inputs.state || '775' }}
+          ROUND: ${{ inputs.round }}
         run: |
-          case "$STATE" in
-            *[!0-9]*) exit 1 ;;
-          esac
           names=$(jq -r '.inputs.names // ""' "$GITHUB_EVENT_PATH")
           case "$names" in
             *[!0-9,]*) exit 1 ;;
           esac
+          case "$ROUND" in
+            "1 回目") [ -n "$names" ] || exit 1 ;;
+            "2 回目") [ -z "$names" ] || exit 1 ;;
+            *) exit 1 ;;
+          esac
           main() {
             cd src
-            if [ -n "$names" ]; then
+            if [ "$ROUND" = "1 回目" ]; then
               if [ "$MOVE" != false ]; then
-                node scripts/ci/move/leave_random_move.mjs "$names" --state="$STATE" || exit 1
+                node scripts/ci/move/leave_random_move.mjs "$names" || exit 1
               fi
-              node scripts/ci/delete/delete_account_ci.mjs "$names"
+              node scripts/ci/delete/delete_account_ci.mjs --first "$names"
               code=$?
             else
-              node scripts/ci/delete/delete_account.mjs
+              node scripts/ci/delete/delete_account.mjs --second
               code=$?
               node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI の 2 回目の削除申請で accounts.json を更新する'))"
             fi

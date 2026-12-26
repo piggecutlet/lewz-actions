@@ -2,18 +2,18 @@ on:
   workflow_dispatch:
     inputs:
       zombie:
-        default: "100"
+        required: true
       vehicle:
-        default: "80"
+        required: true
       zombie_amount:
-        default: "276000000"
+        required: true
       vehicle_amount:
-        default: "256000000"
+        required: true
       dry_run:
         type: boolean
-        default: false
+        default: true
       state:
-        default: "775"
+        required: true
 
 concurrency:
   group: ${{ inputs.dry_run && format('vip-train-dry-{0}', github.run_id) || 'vip-train' }}
@@ -54,7 +54,7 @@ jobs:
           ZOMBIE_AMOUNT: ${{ inputs.zombie_amount }}
           VEHICLE_AMOUNT: ${{ inputs.vehicle_amount }}
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
-          STATE: ${{ inputs.state || '775' }}
+          STATE: ${{ inputs.state }}
         run: |
           case "$ZOMBIE$VEHICLE$ZOMBIE_AMOUNT$VEHICLE_AMOUNT$STATE" in
             "" | *[!0-9]*) exit 1 ;;

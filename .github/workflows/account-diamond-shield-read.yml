@@ -3,8 +3,6 @@ on:
     inputs:
       names:
         required: true
-      state:
-        default: "775"
 
 permissions:
   contents: write
@@ -29,18 +27,14 @@ jobs:
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
-          STATE: ${{ inputs.state || '775' }}
         run: |
-          case "$STATE" in
-            *[!0-9]*) exit 1 ;;
-          esac
           names=$(jq -r .inputs.names "$GITHUB_EVENT_PATH")
           case "$names" in
             "" | *[!0-9,]*) exit 1 ;;
           esac
           main() {
             cd src
-            node scripts/ci/vip/diamond_shield_read.mjs "$names" --state="$STATE"
+            node scripts/ci/vip/diamond_shield_read.mjs "$names"
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI でダイヤを読み、accounts.json を更新する'))"
             exit $code

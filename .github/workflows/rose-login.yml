@@ -16,6 +16,8 @@ on:
         default: unsent
       sample:
         default: "0"
+      state:
+        required: true
       start_at:
         default: ""
 

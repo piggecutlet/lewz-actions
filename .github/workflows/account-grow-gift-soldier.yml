@@ -21,12 +21,12 @@ on:
         required: false
         default: ""
       amount:
-        default: "10000000"
+        required: true
       dry_run:
         type: boolean
-        default: false
+        default: true
       state:
-        default: "775"
+        required: true
 
 concurrency:
   group: grow-gift-soldier-${{ inputs.no_alliance }}
@@ -67,7 +67,7 @@ jobs:
           OLD: ${{ inputs.old && '--old' || '' }}
           NO_ALLIANCE_INPUT: ${{ inputs.no_alliance }}
           OLD_INPUT: ${{ inputs.old }}
-          STATE: ${{ inputs.state || '775' }}
+          STATE: ${{ inputs.state }}
         run: |
           main() {
             cd src

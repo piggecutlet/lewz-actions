@@ -4,7 +4,7 @@ on:
       login:
         default: ""
       state:
-        default: "775"
+        required: true
       full:
         type: boolean
         default: false
@@ -43,10 +43,13 @@ jobs:
           LOG_KEY: ${{ secrets.LOG_KEY }}
         run: |
           login=$(jq -r '.inputs.login // ""' "$GITHUB_EVENT_PATH")
-          state=$(jq -r '.inputs.state // "775"' "$GITHUB_EVENT_PATH")
+          state=$(jq -r '.inputs.state // ""' "$GITHUB_EVENT_PATH")
           full=$(jq -r '.inputs.full // "false"' "$GITHUB_EVENT_PATH")
           dry=$(jq -r '.inputs.dry_run // "false"' "$GITHUB_EVENT_PATH")
           from=$(jq -r '.inputs.from // ""' "$GITHUB_EVENT_PATH")
+          case "$state" in
+            "" | *[!0-9]*) exit 1 ;;
+          esac
           case "$login$state$from" in
             *[!0-9]*) exit 1 ;;
           esac

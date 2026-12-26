@@ -8,7 +8,7 @@ on:
         required: false
         default: ""
       state:
-        default: "775"
+        required: true
 
 concurrency:
   group: zombie
@@ -44,13 +44,13 @@ jobs:
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
           LIMIT: ${{ inputs.limit }}
           NAMES: ${{ inputs.names }}
-          STATE: ${{ inputs.state || '775' }}
+          STATE: ${{ inputs.state }}
         run: |
           case "$LIMIT" in
             *[!0-9]*) exit 1 ;;
           esac
           case "$STATE" in
-            *[!0-9]*) exit 1 ;;
+            "" | *[!0-9]*) exit 1 ;;
           esac
           if [ -n "$NAMES" ] && [ -z "$LIMIT" ]; then
             exit 1

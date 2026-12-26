@@ -29,8 +29,6 @@ on:
       double_advanced:
         type: boolean
         default: false
-      state:
-        default: "775"
 
 permissions:
   contents: write
@@ -62,7 +60,6 @@ jobs:
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
           DELETE_ACCOUNT: ${{ inputs.delete_account && '--delete-account' || '' }}
           DOUBLE_ADVANCED: ${{ inputs.double_advanced && '--double-advanced' || '' }}
-          STATE: ${{ inputs.state || '775' }}
         run: |
           main() {
             cd src

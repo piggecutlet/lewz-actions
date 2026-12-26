@@ -9,7 +9,7 @@ on:
       limit:
         required: false
       state:
-        default: "775"
+        required: true
 
 concurrency:
   group: deleted-shield
@@ -39,11 +39,11 @@ jobs:
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
-          STATE: ${{ inputs.state || '775' }}
+          STATE: ${{ inputs.state }}
           EIGHT_HOURS: ${{ inputs.eight_hours }}
         run: |
           case "$STATE" in
-            *[!0-9]*) exit 1 ;;
+            "" | *[!0-9]*) exit 1 ;;
           esac
           grow=$(jq -r '.inputs.grow_army // ""' "$GITHUB_EVENT_PATH")
           limit=$(jq -r '.inputs.limit // ""' "$GITHUB_EVENT_PATH")

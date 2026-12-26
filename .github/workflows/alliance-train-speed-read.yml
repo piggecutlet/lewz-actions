@@ -2,7 +2,7 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        default: 645412375000775
+        required: true
       ids:
         default: 259000,259100
 
@@ -35,7 +35,7 @@ jobs:
           IDS: ${{ inputs.ids || '259000,259100' }}
         run: |
           case "$NAME" in
-            *[!0-9]*) exit 1 ;;
+            "" | *[!0-9]*) exit 1 ;;
           esac
           [ "$IDS" = all ] && IDS=
           case "$IDS" in

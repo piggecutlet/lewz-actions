@@ -18,15 +18,15 @@ on:
         required: false
         default: ""
       amount:
-        default: "10000000"
+        required: true
       no_kick:
         type: boolean
         default: false
       dry_run:
         type: boolean
-        default: false
+        default: true
       state:
-        default: "775"
+        required: true
 
 concurrency:
   group: ${{ inputs.dry_run && format('vip-gift-soldier-dry-{0}', github.run_id) || format('vip-gift-soldier-{0}-{1}', inputs.state, inputs.accept || inputs.to) }}
@@ -62,10 +62,13 @@ jobs:
           AMOUNT: ${{ inputs.amount }}
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
           NO_KICK: ${{ inputs.no_kick && '--no-kick' || '' }}
-          STATE: ${{ inputs.state || '775' }}
+          STATE: ${{ inputs.state }}
         run: |
-          case "$AMOUNT$STATE" in
+          case "$AMOUNT" in
             *[!0-9]*) exit 1 ;;
+          esac
+          case "$STATE" in
+            "" | *[!0-9]*) exit 1 ;;
           esac
           to=$(jq -r ".inputs.to // \"\"" "$GITHUB_EVENT_PATH")
           accept=$(jq -r ".inputs.accept // \"\"" "$GITHUB_EVENT_PATH")

@@ -6,10 +6,10 @@ on:
         default: ""
       delete_account:
         type: boolean
-        default: true
+        required: true
       second_delete:
         type: boolean
-        default: true
+        required: true
       grow_army:
         type: choice
         default: 既定
@@ -65,9 +65,9 @@ on:
         default: false
       dry_run:
         type: boolean
-        default: false
+        default: true
       state:
-        default: "775"
+        required: true
       vip_center:
         required: false
         default: ""
@@ -124,7 +124,7 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
           LOG_KEY: ${{ secrets.LOG_KEY }}
-          STATE: ${{ inputs.state || '775' }}
+          STATE: ${{ inputs.state }}
           VIP_CENTER: ${{ inputs.vip_center }}
         run: |
           main() {
@@ -140,7 +140,7 @@ jobs:
           VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
           JOB_STATUS: ${{ job.status }}
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
-          STATE: ${{ inputs.state || '775' }}
+          STATE: ${{ inputs.state }}
         run: |
           (cd src/scripts/ci/workflow && node ./account-setup.mjs finish) >> "$LOG" 2>&1 || :
           . .github/scripts/logged.sh
@@ -149,5 +149,5 @@ jobs:
       - if: cancelled() && env.LOG == ''
         env:
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
-          STATE: ${{ inputs.state || '775' }}
+          STATE: ${{ inputs.state }}
         run: node src/scripts/ci/workflow/account-setup.mjs cancel

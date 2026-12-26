@@ -18,7 +18,7 @@ on:
         type: boolean
         default: false
       state:
-        default: "775"
+        required: true
 
 concurrency:
   group: gift-soldier-watch-${{ inputs.state }}-${{ inputs.alliance }}-${{ inputs.accept }}
@@ -50,7 +50,7 @@ jobs:
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
           ARM: ${{ inputs.arm }}
           AMOUNT: ${{ inputs.amount }}
-          STATE: ${{ inputs.state || '775' }}
+          STATE: ${{ inputs.state }}
           IGNORE_SHIELD: ${{ inputs.ignore_shield && 'true' || 'false' }}
         run: |
           alliance=$(jq -r .inputs.alliance "$GITHUB_EVENT_PATH")
@@ -61,8 +61,11 @@ jobs:
           case "$accept" in
             "" | *[!0-9]*) exit 1 ;;
           esac
-          case "$AMOUNT$STATE" in
+          case "$AMOUNT" in
             *[!0-9]*) exit 1 ;;
+          esac
+          case "$STATE" in
+            "" | *[!0-9]*) exit 1 ;;
           esac
           main() {
             cd src

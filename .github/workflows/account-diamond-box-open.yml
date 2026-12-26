@@ -7,7 +7,7 @@ on:
       limit:
         default: "50"
       state:
-        default: "775"
+        required: true
 
 concurrency:
   group: ${{ !inputs.open && format('diamond-box-open-read-{0}', github.run_id) || 'diamond-box-open' }}
@@ -41,7 +41,7 @@ jobs:
           LOG_KEY: ${{ secrets.LOG_KEY }}
           OPEN: ${{ inputs.open && '--open' || '' }}
           LIMIT: ${{ inputs.limit }}
-          STATE: ${{ inputs.state || '775' }}
+          STATE: ${{ inputs.state }}
         run: |
           case "$LIMIT$STATE" in
             "" | *[!0-9]*) exit 1 ;;

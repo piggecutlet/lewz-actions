@@ -2,7 +2,9 @@ on:
   workflow_dispatch:
     inputs:
       state:
-        required: false
+        required: true
+      alliance:
+        required: true
       approver:
         required: false
 
@@ -31,15 +33,17 @@ jobs:
         run: |
           state=$(jq -r '.inputs.state // ""' "$GITHUB_EVENT_PATH")
           case "$state" in
-            *[!0-9]*) exit 1 ;;
+            "" | *[!0-9]*) exit 1 ;;
           esac
+          alliance=$(jq -r '.inputs.alliance // ""' "$GITHUB_EVENT_PATH")
+          [[ "$alliance" =~ ^[0-9]+_[0-9]+$ ]] || exit 1
           approver=$(jq -r '.inputs.approver // ""' "$GITHUB_EVENT_PATH")
           case "$approver" in
             *[!0-9]*) exit 1 ;;
           esac
           main() {
             cd src
-            node scripts/ci/vip/vip_alliance_rank.mjs ${state:+"--state=$state"} ${approver:+"--approver=$approver"}
+            node scripts/ci/vip/vip_alliance_rank.mjs --state="$state" --alliance="$alliance" ${approver:+"--approver=$approver"}
           }
           . .github/scripts/logged.sh
           start_logged main

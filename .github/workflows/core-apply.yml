@@ -13,12 +13,12 @@ on:
         default: ""
       dry_run:
         type: boolean
-        default: false
+        default: true
       to:
         type: string
         default: ""
       state:
-        default: "775"
+        required: true
       mine:
         type: string
         default: ""
@@ -59,11 +59,11 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
           GH_TOKEN: ${{ secrets.LEWZ_GITHUB_PAT }}
           LOG_KEY: ${{ secrets.LOG_KEY }}
-          STATE: ${{ inputs.state || '775' }}
+          STATE: ${{ inputs.state }}
           MINE: ${{ inputs.mine }}
         run: |
           case "$STATE" in
-            *[!0-9]*) exit 1 ;;
+            "" | *[!0-9]*) exit 1 ;;
           esac
           case "$MINE" in
             *[!A-Za-z0-9,]*) exit 1 ;;

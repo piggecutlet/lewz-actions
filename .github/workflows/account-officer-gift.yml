@@ -15,17 +15,16 @@ on:
         required: false
         default: ""
       approver:
-        required: false
-        default: ""
+        required: true
       amount:
-        default: "10000000"
+        required: true
       diamonds:
         default: "2000000"
       dry_run:
         type: boolean
-        default: false
+        default: true
       state:
-        default: "775"
+        required: true
 
 concurrency:
   group: ${{ inputs.dry_run && format('officer-gift-dry-{0}', github.run_id) || format('officer-gift-{0}-{1}', inputs.state, inputs.approver) }}
@@ -65,10 +64,13 @@ jobs:
           AMOUNT: ${{ inputs.amount }}
           DIAMONDS: ${{ inputs.diamonds }}
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
-          STATE: ${{ inputs.state || '775' }}
+          STATE: ${{ inputs.state }}
         run: |
-          case "$AMOUNT$DIAMONDS$STATE" in
+          case "$AMOUNT$DIAMONDS" in
             *[!0-9]*) exit 1 ;;
+          esac
+          case "$STATE" in
+            "" | *[!0-9]*) exit 1 ;;
           esac
           to=$(jq -r ".inputs.to // \"\"" "$GITHUB_EVENT_PATH")
           accept=$(jq -r ".inputs.accept // \"\"" "$GITHUB_EVENT_PATH")

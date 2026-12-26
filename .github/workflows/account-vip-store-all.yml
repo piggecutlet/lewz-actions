@@ -5,7 +5,7 @@ on:
         default: "1"
       dry_run:
         type: boolean
-        default: false
+        default: true
       over:
         type: boolean
         default: false
@@ -13,7 +13,7 @@ on:
         type: boolean
         default: false
       state:
-        default: "775"
+        required: true
 
 concurrency:
   group: ${{ inputs.dry_run && format('vip-store-all-dry-{0}', github.run_id) || 'vip-store-all' }}
@@ -51,7 +51,7 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
           OVER: ${{ inputs.over && '--over' || '' }}
           KEY: ${{ inputs.key && '--key' || '' }}
-          STATE: ${{ inputs.state || '775' }}
+          STATE: ${{ inputs.state }}
         run: |
           case "$COUNT$STATE" in
             "" | *[!0-9]*) exit 1 ;;

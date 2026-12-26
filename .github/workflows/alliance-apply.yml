@@ -4,7 +4,7 @@ on:
       names:
         required: true
       alliance:
-        required: false
+        required: true
       cancel:
         type: boolean
         default: false
@@ -37,12 +37,12 @@ jobs:
             "" | *[!0-9,]*) exit 1 ;;
           esac
           alliance=$(jq -r '.inputs.alliance // ""' "$GITHUB_EVENT_PATH")
-          [[ -z "$alliance" || "$alliance" =~ ^[0-9a-f]{32}$ ]] || exit 1
+          [[ "$alliance" =~ ^[0-9a-f]{32}$ ]] || exit 1
           cancel=
           [ "${{ inputs.cancel }}" = true ] && cancel=--cancel
           main() {
             cd src
-            node scripts/ci/alliance/apply_alliance.mjs "$names" ${alliance:+"--alliance=$alliance"} $cancel
+            node scripts/ci/alliance/apply_alliance.mjs "$names" --alliance="$alliance" $cancel
             code=$?
             node -e "import('./scripts/core/_ci.mjs').then(({pushAccounts})=>pushAccounts('chore: CI で同盟へ加入申請し、accounts.json を更新する'))"
             exit $code

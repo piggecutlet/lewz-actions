@@ -2,10 +2,9 @@ on:
   workflow_dispatch:
     inputs:
       id:
-        required: false
-        default: "259000"
+        required: true
       leader:
-        default: 195149172000775
+        required: true
 
 permissions:
   contents: write
@@ -32,12 +31,12 @@ jobs:
           LOG_KEY: ${{ secrets.LOG_KEY }}
           LEADER: ${{ inputs.leader || '195149172000775' }}
         run: |
-          id=$(jq -r '.inputs.id // "259000"' "$GITHUB_EVENT_PATH")
+          id=$(jq -r '.inputs.id // ""' "$GITHUB_EVENT_PATH")
           case "$id" in
             "" | *[!0-9]*) exit 1 ;;
           esac
           case "$LEADER" in
-            *[!0-9]*) exit 1 ;;
+            "" | *[!0-9]*) exit 1 ;;
           esac
           main() {
             cd src
