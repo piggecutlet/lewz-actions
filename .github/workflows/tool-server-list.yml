@@ -45,10 +45,10 @@ jobs:
           main() {
             cd src
             node scripts/ci/server/server_list.mjs "$login" "$state" || exit 1
-            git add --sparse scripts/core/server_list.json scripts/core/server_list.js
-            [ ! -f scripts/core/desert_period.json ] || git add --sparse scripts/core/desert_period.json
+            git add --sparse scripts/core/server_list.json scripts/core/server_list.js || exit 1
+            [ ! -f scripts/core/desert_period.json ] || git add --sparse scripts/core/desert_period.json || exit 1
             if ! git diff --cached --quiet; then
-              git commit -m "chore: CI で州一覧を取り直す"
+              git commit -m "chore: CI で州一覧を取り直す" || exit 1
               node -e "import('./scripts/core/_ci.mjs').then((m) => process.exit(m.pushLogins() ? 0 : 1))" || exit 1
             fi
           }

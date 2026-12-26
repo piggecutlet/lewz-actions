@@ -51,9 +51,9 @@ jobs:
             git pull --rebase
             sed -i "s/^export const GROW_ARMY = .*/export const GROW_ARMY = \"$value\";/" scripts/core/_ci_defaults.mjs
             grep -n '^export const GROW_ARMY' scripts/core/_ci_defaults.mjs
-            git add --sparse scripts/core/_ci_defaults.mjs
+            git add --sparse scripts/core/_ci_defaults.mjs || exit 1
             if ! git diff --cached --quiet; then
-              git commit -m "chore: CI で grow-army の既定を $value にする"
+              git commit -m "chore: CI で grow-army の既定を $value にする" || exit 1
               node -e "import('./scripts/core/_ci.mjs').then((m) => process.exit(m.pushLogins() ? 0 : 1))" || exit 1
             fi
           }

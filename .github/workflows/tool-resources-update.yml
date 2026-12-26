@@ -53,9 +53,9 @@ jobs:
             cd src
             code=0
             node scripts/ci/version/update_resources.mjs || return 1
-            git add --sparse decompile/resources
+            git add --sparse decompile/resources || code=1
             if ! git diff --cached --quiet; then
-              git commit -q -m "chore: CI で decompile/resources を最新にする"
+              git commit -q -m "chore: CI で decompile/resources を最新にする" || code=1
               node -e "import('./scripts/core/_ci.mjs').then((m) => process.exit(m.pushLogins() ? 0 : 1))" || code=1
             fi
             git log -1 --format="commit %H"
