@@ -7,7 +7,7 @@ on:
           - manual,sng
           - manual
           - sng
-        default: manual,sng
+        required: true
       deadline:
         required: true
       parallel:

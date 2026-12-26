@@ -29,7 +29,7 @@ jobs:
 
       - env:
           LOG_KEY: ${{ secrets.LOG_KEY }}
-          LEADER: ${{ inputs.leader || '195149172000775' }}
+          LEADER: ${{ inputs.leader }}
         run: |
           id=$(jq -r '.inputs.id // ""' "$GITHUB_EVENT_PATH")
           case "$id" in
